@@ -596,6 +596,7 @@ export function ImpactSurveyAdmin() {
     { prompt: 'ما الذي تقترح تحسينه؟', type: 'text', options: '', dimension: 'development', required: false }
   ])
   const [saving, setSaving] = useState(false)
+  const [editingSurveyId, setEditingSurveyId] = useState('')
   const [busyId, setBusyId] = useState('')
   const [surveyFilter, setSurveyFilter] = useState('all')
   const [error, setError] = useState('')
@@ -624,6 +625,52 @@ export function ImpactSurveyAdmin() {
     setQuestions(current => current.map((item, i) => i === index ? { ...item, [key]: value } : item))
   }
 
+  function resetSurveyBuilder() {
+    setEditingSurveyId('')
+    setTitle('')
+    setDescription('')
+    setCategory('meetings')
+    setQuestions([
+      { prompt: 'كيف تقيّم جودة التجربة بشكل عام؟', type: 'rating', options: '', dimension: 'operational', required: true },
+      { prompt: 'ما أكثر جانب أعجبك؟', type: 'text', options: '', dimension: 'knowledge', required: false },
+      { prompt: 'ما الذي تقترح تحسينه؟', type: 'text', options: '', dimension: 'development', required: false }
+    ])
+  }
+
+  async function startEditSurvey(survey) {
+    const responseCount = responses.filter(row => row.survey_id === survey.id).length
+    if (survey.status === 'published' || responseCount > 0) {
+      setError('لا يمكن تعديل استبيان منشور أو يحتوي على استجابات؛ حفاظًا على سلامة نتائج القياس.')
+      return
+    }
+    setBusyId(survey.id); setError(''); setNotice('')
+    const { data, error: questionsError } = await db
+      .from('impact_survey_questions')
+      .select('id,prompt,question_type,options,is_required,dimension,position')
+      .eq('survey_id', survey.id)
+      .order('position', { ascending: true })
+    if (questionsError) {
+      setError('تعذر تحميل أسئلة الاستبيان للتعديل.')
+      setBusyId('')
+      return
+    }
+    setEditingSurveyId(survey.id)
+    setTitle(survey.title || '')
+    setDescription(survey.description || '')
+    setCategory(survey.category || 'meetings')
+    setQuestions((data || []).map(question => ({
+      id: question.id,
+      prompt: question.prompt || '',
+      type: question.question_type || 'rating',
+      options: Array.isArray(question.options) ? question.options.join(', ') : '',
+      dimension: question.dimension || 'operational',
+      required: question.is_required !== false
+    })))
+    setNotice('أنتِ الآن تعدّلين مسودة الاستبيان. احفظي التغييرات بعد الانتهاء.')
+    setBusyId('')
+    document.querySelector('.athar-survey-builder')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   async function createSurvey(event) {
     event.preventDefault()
     if (!session?.user?.id || saving) return
@@ -634,27 +681,62 @@ export function ImpactSurveyAdmin() {
       setError('أضيفي خيارات أسئلة الاختيار من متعدد.'); return
     }
     setSaving(true); setError(''); setNotice('')
+
+    const questionRows = questions.map((item, index) => ({
+      survey_id: editingSurveyId || undefined,
+      prompt: item.prompt.trim(),
+      question_type: item.type,
+      options: item.type === 'choice' ? item.options.split(',').map(value => value.trim()).filter(Boolean) : [],
+      is_required: item.required,
+      dimension: item.dimension,
+      position: index + 1
+    }))
+
+    if (editingSurveyId) {
+      const { error: updateError } = await db.from('impact_surveys').update({
+        title: title.trim(), description: description.trim(), category, updated_at: new Date().toISOString()
+      }).eq('id', editingSurveyId)
+      if (updateError) {
+        setError('تعذر تحديث بيانات الاستبيان. لم تُحفظ التعديلات.')
+        setSaving(false)
+        return
+      }
+      const { error: deleteError } = await db.from('impact_survey_questions').delete().eq('survey_id', editingSurveyId)
+      if (deleteError) {
+        setError('تم تحديث بيانات الاستبيان، لكن تعذر تحديث الأسئلة. أعيدي المحاولة أو تحققي من الصلاحيات.')
+        setSaving(false)
+        await loadSurveys()
+        return
+      }
+      const rowsToInsert = questionRows.map(({ survey_id, ...row }) => ({ ...row, survey_id: editingSurveyId }))
+      const { error: insertError } = await db.from('impact_survey_questions').insert(rowsToInsert)
+      if (insertError) {
+        setError('حُفظت بيانات الاستبيان، لكن تعذرت إعادة حفظ الأسئلة. أعيدي المحاولة.')
+        setSaving(false)
+        await loadSurveys()
+        return
+      }
+      resetSurveyBuilder()
+      setNotice('تم حفظ تعديلات الاستبيان بنجاح.')
+      await loadSurveys()
+      setSaving(false)
+      return
+    }
+
     const { data: survey, error: surveyError } = await db.from('impact_surveys').insert({
       title: title.trim(), description: description.trim(), category, created_by: session.user.id, status: 'draft'
     }).select('id').single()
     if (surveyError || !survey) {
-      setError('تعذر إنشاء الاستبيان. تحققي من صلاحيات الحساب.'); setSaving(false); return
+      setError('تعذر إنشاء الاستبيان. تحققي من صلاحيات الحساب.')
+      setSaving(false)
+      return
     }
-    const questionRows = questions.map((item, index) => ({
-      survey_id: survey.id, prompt: item.prompt.trim(), question_type: item.type,
-      options: item.type === 'choice' ? item.options.split(',').map(value => value.trim()).filter(Boolean) : [],
-      is_required: item.required, dimension: item.dimension, position: index + 1
-    }))
-    const { error: questionsError } = await db.from('impact_survey_questions').insert(questionRows)
+    const rowsToInsert = questionRows.map(({ survey_id, ...row }) => ({ ...row, survey_id: survey.id }))
+    const { error: questionsError } = await db.from('impact_survey_questions').insert(rowsToInsert)
     if (questionsError) {
       setError('تم إنشاء الاستبيان كمسودة، لكن تعذرت إضافة الأسئلة. راجعي صلاحيات قاعدة البيانات.')
     } else {
-      setTitle(''); setDescription(''); setCategory('meetings')
-      setQuestions([
-        { prompt: 'كيف تقيّم جودة التجربة بشكل عام؟', type: 'rating', options: '', required: true },
-        { prompt: 'ما أكثر جانب أعجبك؟', type: 'text', options: '', required: false },
-        { prompt: 'ما الذي تقترح تحسينه؟', type: 'text', options: '', required: false }
-      ])
+      resetSurveyBuilder()
       setNotice('تم إنشاء الاستبيان كمسودة. راجعيه ثم انشريه عند الجاهزية.')
       await loadSurveys()
     }
@@ -694,7 +776,7 @@ export function ImpactSurveyAdmin() {
       {notice && <div className="impact-inline-notice" role="status">{notice}</div>}
       <section className="athar-survey-layout">
         <form className="athar-panel athar-survey-builder" onSubmit={createSurvey}>
-          <div className="athar-panel-heading"><div><span className="eyebrow">CREATE A FORM</span><h2>إنشاء استبيان جديد</h2></div><span className="athar-step-number">01</span></div>
+          <div className="athar-panel-heading"><div><span className="eyebrow">{editingSurveyId ? 'EDIT SURVEY' : 'CREATE A FORM'}</span><h2>{editingSurveyId ? 'تعديل الاستبيان' : 'إنشاء استبيان جديد'}</h2></div><span className="athar-step-number">01</span></div>
           <label>عنوان الاستبيان<input value={title} onChange={event => setTitle(event.target.value)} maxLength="180" placeholder="مثال: تقييم لقاء التطوير القانوني" required /></label>
           <label>وصف مختصر<textarea value={description} onChange={event => setDescription(event.target.value)} rows="2" placeholder="وضّحي للمشارك الغرض من التقييم…" /></label>
           <label>مجال التقييم<select value={category} onChange={event => setCategory(event.target.value)}><option value="meetings">اللقاءات والفعاليات</option><option value="partners">الشراكات</option><option value="teams">الفرق والأعضاء</option><option value="general">تقييم عام</option></select></label>
@@ -705,8 +787,9 @@ export function ImpactSurveyAdmin() {
             <div className="athar-question-editor-options"><select value={question.type} onChange={event => updateQuestion(index, 'type', event.target.value)}><option value="rating">تقييم من 1 إلى 5</option><option value="choice">اختيار من متعدد</option><option value="text">إجابة نصية</option></select><select value={question.dimension} onChange={event => updateQuestion(index, 'dimension', event.target.value)} aria-label="بُعد الاستدامة"><option value="institutional">المؤسسية</option><option value="operational">التشغيلية</option><option value="knowledge">المعرفية</option><option value="partnerships">الشراكات</option><option value="development">التطويرية</option></select><label className="athar-required-toggle"><input type="checkbox" checked={question.required} onChange={event => updateQuestion(index, 'required', event.target.checked)} /> إلزامي</label></div>
             {question.type === 'choice' && <input value={question.options} onChange={event => updateQuestion(index, 'options', event.target.value)} placeholder="الخيارات مفصولة بفاصلة" required />}
           </div>)}
-          <button className="impact-primary-btn athar-create-button" type="submit" disabled={saving}>{saving ? 'جارٍ إنشاء الاستبيان…' : 'حفظ الاستبيان كمسودة'}</button>
-          <small className="athar-form-hint">لن يُنشر الاستبيان تلقائيًا. راجعيه أولًا ثم اختاري «نشر» من قائمة الاستبيانات.</small>
+          <button className="impact-primary-btn athar-create-button" type="submit" disabled={saving}>{saving ? 'جارٍ الحفظ…' : editingSurveyId ? 'حفظ التعديلات' : 'حفظ الاستبيان كمسودة'}</button>
+          {editingSurveyId && <button className="impact-outline-btn" type="button" onClick={resetSurveyBuilder} disabled={saving}>إلغاء التعديل</button>}
+          <small className="athar-form-hint">يمكن تعديل المسودات التي لم تستقبل استجابات. الاستبيانات المنشورة أو التي تحتوي على ردود تبقى محفوظة لضمان سلامة بيانات الأثر.</small>
         </form>
         <section className="athar-panel athar-survey-list-panel">
           <div className="athar-panel-heading"><div><span className="eyebrow">YOUR SURVEYS</span><h2>الاستبيانات المنشأة</h2></div><span className="athar-count-pill">{filteredSurveys.length} من {surveys.length} استبيان</span></div>
@@ -719,6 +802,7 @@ export function ImpactSurveyAdmin() {
               <h3>{survey.title}</h3><p>{survey.description || 'لا يوجد وصف مضاف.'}</p>
               <div className="athar-survey-row-meta"><b>{responseCount.toLocaleString('ar-SA')} استجابة</b><small>{new Date(survey.created_at).toLocaleDateString('ar-SA')}</small></div>
               <div className="athar-survey-row-actions">
+                {(survey.status === 'draft' || survey.status === 'closed') && responseCount === 0 && <button className="impact-outline-btn" type="button" disabled={busyId === survey.id} onClick={() => startEditSurvey(survey)}>تعديل الاستبيان</button>}
                 {survey.status === 'draft' && <button className="impact-primary-btn" type="button" disabled={busyId === survey.id} onClick={() => setSurveyStatus(survey, 'published')}>نشر الاستبيان</button>}
                 {survey.status === 'published' && <button className="impact-outline-btn" type="button" disabled={busyId === survey.id} onClick={() => setSurveyStatus(survey, 'closed')}>إغلاق الردود</button>}
                 {survey.status === 'closed' && <button className="impact-outline-btn" type="button" disabled={busyId === survey.id} onClick={() => setSurveyStatus(survey, 'published')}>إعادة النشر</button>}
