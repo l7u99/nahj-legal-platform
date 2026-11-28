@@ -159,9 +159,21 @@ Deno.serve(async (req) => {
     const serviceKey = getServiceKey()
     const apiKey = Deno.env.get("OPENAI_API_KEY")
     const monthlyLimit = Number(Deno.env.get("IMPACT_AI_MONTHLY_LIMIT") || 0)
-    if (!url || !anonKey || !serviceKey || !apiKey) return json({ error: "خدمة المساعد غير مهيأة بعد." }, 503)
+    if (!url || !anonKey || !serviceKey || !apiKey) {
+      console.error("Impact assistant configuration check", {
+        SUPABASE_URL: Boolean(url),
+        SUPABASE_ANON_KEY: Boolean(anonKey),
+        SUPABASE_SERVICE_ROLE_KEY_or_SECRET_KEYS: Boolean(serviceKey),
+        OPENAI_API_KEY: Boolean(apiKey),
+      })
+      return json({ error: "خدمة المساعد غير مهيأة بعد. راجعي سجل إعدادات الدالة." }, 503)
+    }
     if (!Number.isInteger(monthlyLimit) || monthlyLimit < 1) {
-      return json({ error: "لم يتم ضبط سقف الاستخدام الشهري للمساعد." }, 503)
+      console.error("Impact assistant monthly limit invalid", {
+        IMPACT_AI_MONTHLY_LIMIT_PRESENT: Boolean(Deno.env.get("IMPACT_AI_MONTHLY_LIMIT")),
+        IMPACT_AI_MONTHLY_LIMIT_VALID: Number.isInteger(monthlyLimit) && monthlyLimit >= 1,
+      })
+      return json({ error: "إعداد سقف الاستخدام الشهري غير صالح." }, 503)
     }
 
     const userClient = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } })
