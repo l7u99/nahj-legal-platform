@@ -133,7 +133,7 @@ function useAtharSurveyData(enabled) {
       const [surveyResult, responseResult, questionResult] = await Promise.all([
         db.from('impact_surveys').select('id,title,status,category,public_token,created_at').order('created_at', { ascending: false }).limit(250),
         db.from('impact_survey_responses').select('id,survey_id,answers,submitted_at').order('submitted_at', { ascending: false }).limit(2000),
-        db.from('impact_survey_questions').select('id,survey_id,question_type,dimension,prompt')
+        db.from('impact_survey_questions').select('id,survey_id,question_type,dimension,prompt,options')
       ])
       if (!alive) return
       const error = surveyResult.error || responseResult.error || questionResult.error
