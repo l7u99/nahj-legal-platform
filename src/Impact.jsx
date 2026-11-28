@@ -131,7 +131,7 @@ function useAtharSurveyData(enabled) {
     async function load() {
       setData(current => ({ ...current, loading: true, error: '' }))
       const [surveyResult, responseResult, questionResult] = await Promise.all([
-        db.from('impact_surveys').select('id,title,status,category,public_token,created_at').order('created_at', { ascending: false }).limit(250),
+        db.from('impact_surveys').select('id,title,status,category,public_token,attendees_count,created_at').order('created_at', { ascending: false }).limit(250),
         db.from('impact_survey_responses').select('id,survey_id,answers,submitted_at').order('submitted_at', { ascending: false }).limit(2000),
         db.from('impact_survey_questions').select('id,survey_id,question_type,dimension,prompt,options')
       ])
@@ -215,6 +215,9 @@ export function ImpactCategoryDashboard({ category }) {
   const ratings = responses.flatMap(row => Object.entries(row.answers || {}).filter(([id, value]) => questionIds.has(id) && Number.isFinite(Number(value)) && Number(value) >= 1 && Number(value) <= 5).map(([id, value]) => ({ id, value: Number(value) })))
   const average = ratings.length ? (ratings.reduce((sum, item) => sum + item.value, 0) / ratings.length).toFixed(1) : '0.0'
   const active = surveys.filter(item => item.status === 'published').length
+  const attendanceKnown = surveys.filter(item => item.attendees_count !== null && item.attendees_count !== undefined)
+  const totalAttendees = attendanceKnown.reduce((sum, item) => sum + Number(item.attendees_count || 0), 0)
+  const responseRate = totalAttendees > 0 ? (responses.length / totalAttendees * 100).toFixed(1) : null
   const hijriMonthFormatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { year: 'numeric', month: 'numeric', timeZone: 'Asia/Riyadh' })
   const hijriLabelFormatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { year: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' })
   const getHijriMonth = date => {
@@ -261,7 +264,9 @@ export function ImpactCategoryDashboard({ category }) {
       <section className="athar-dashboard-hero athar-category-hero"><div><span className="eyebrow">ATHAR · {meta.number} / INDICATORS</span><h1>لوحة مؤشرات <em>{meta.shortTitle}</em></h1><p>{meta.description} تعرض هذه اللوحة بيانات هذا المجال فقط، ولا تخلطها بمؤشرات المجالات الأخرى.</p><div className="athar-dashboard-actions"><Link className="impact-primary" to="/admin/impact/surveys">إدارة استبيانات هذا المجال ←</Link><Link className="impact-outline-btn" to="/impact">العودة إلى لوحة أثَر</Link></div></div><div className="athar-dashboard-mark"><span>أثَر</span><small>{meta.number} · NAHJ</small><i>✧</i></div></section>
       {data.error && <div className="impact-inline-notice" role="status">{data.error}</div>}
       <section className="athar-kpi-grid">
-        <article className="athar-kpi"><span>إجمالي الاستجابات</span><strong>{data.loading ? '—' : responses.length.toLocaleString('ar-SA')}</strong><small>استجابات هذا المجال فقط</small><i>↗</i></article>
+        <article className="athar-kpi"><span>الحضور الفعلي المسجل</span><strong>{data.loading ? '—' : attendanceKnown.length ? totalAttendees.toLocaleString('ar-SA') : '—'}</strong><small>{attendanceKnown.length.toLocaleString('ar-SA')} استبيانًا لديه عدد حضور مدخل</small><i>◉</i></article>
+        <article className="athar-kpi"><span>عدد المستجيبين</span><strong>{data.loading ? '—' : responses.length.toLocaleString('ar-SA')}</strong><small>ردود الاستبيانات في هذا المجال</small><i>↗</i></article>
+        <article className="athar-kpi"><span>نسبة الاستجابة</span><strong>{data.loading ? '—' : responseRate === null ? '—' : responseRate + '٪'}</strong><small>المستجيبون ÷ الحضور المسجل</small><i>٪</i></article>
         <article className="athar-kpi"><span>الاستبيانات النشطة</span><strong>{data.loading ? '—' : active.toLocaleString('ar-SA')}</strong><small>روابط تستقبل التقييمات</small><i>◉</i></article>
         <article className="athar-kpi"><span>متوسط التقييم</span><strong>{data.loading || !ratings.length ? '—' : average + ' / 5'}</strong><small>{ratings.length ? ratings.length.toLocaleString('ar-SA') + ' إجابة تقييمية' : 'بانتظار أول تقييم'}</small><i>☆</i></article>
         <article className="athar-kpi"><span>عدد الاستبيانات</span><strong>{data.loading ? '—' : surveys.length.toLocaleString('ar-SA')}</strong><small>جميع الحالات</small><i>▤</i></article>
@@ -622,6 +627,7 @@ export function ImpactSurveyAdmin() {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState('meetings')
+  const [attendeesCount, setAttendeesCount] = useState('')
   const [questions, setQuestions] = useState([
     { prompt: 'كيف تقيّم جودة التجربة بشكل عام؟', type: 'rating', options: '', dimension: 'operational', required: true },
     { prompt: 'ما أكثر جانب أعجبك؟', type: 'text', options: '', dimension: 'knowledge', required: false },
@@ -662,6 +668,7 @@ export function ImpactSurveyAdmin() {
     setTitle('')
     setDescription('')
     setCategory('meetings')
+    setAttendeesCount('')
     setQuestions([
       { prompt: 'كيف تقيّم جودة التجربة بشكل عام؟', type: 'rating', options: '', dimension: 'operational', required: true },
       { prompt: 'ما أكثر جانب أعجبك؟', type: 'text', options: '', dimension: 'knowledge', required: false },
@@ -690,6 +697,7 @@ export function ImpactSurveyAdmin() {
     setTitle(survey.title || '')
     setDescription(survey.description || '')
     setCategory(survey.category || 'meetings')
+    setAttendeesCount(survey.attendees_count == null ? '' : String(survey.attendees_count))
     setQuestions((data || []).map(question => ({
       id: question.id,
       prompt: question.prompt || '',
@@ -712,8 +720,12 @@ export function ImpactSurveyAdmin() {
     if (questions.some(item => item.type === 'choice' && !item.options.split(',').map(v => v.trim()).filter(Boolean).length)) {
       setError('أضيفي خيارات أسئلة الاختيار من متعدد.'); return
     }
+    if (category === 'meetings' && (attendeesCount === '' || !Number.isSafeInteger(Number(attendeesCount)) || Number(attendeesCount) < 0)) {
+      setError('أدخلي عدد الحضور الفعلي رقمًا صحيحًا، ويمكن أن يكون صفرًا.'); return
+    }
     setSaving(true); setError(''); setNotice('')
 
+    const surveyFields = { title: title.trim(), description: description.trim(), category, attendees_count: category === 'meetings' ? Number(attendeesCount) : null }
     const questionRows = questions.map((item, index) => ({
       survey_id: editingSurveyId || undefined,
       prompt: item.prompt.trim(),
@@ -726,7 +738,7 @@ export function ImpactSurveyAdmin() {
 
     if (editingSurveyId) {
       const { error: updateError } = await db.from('impact_surveys').update({
-        title: title.trim(), description: description.trim(), category, updated_at: new Date().toISOString()
+        ...surveyFields, updated_at: new Date().toISOString()
       }).eq('id', editingSurveyId)
       if (updateError) {
         setError('تعذر تحديث بيانات الاستبيان. لم تُحفظ التعديلات.')
@@ -756,7 +768,7 @@ export function ImpactSurveyAdmin() {
     }
 
     const { data: survey, error: surveyError } = await db.from('impact_surveys').insert({
-      title: title.trim(), description: description.trim(), category, created_by: session.user.id, status: 'draft'
+      ...surveyFields, created_by: session.user.id, status: 'draft'
     }).select('id').single()
     if (surveyError || !survey) {
       setError('تعذر إنشاء الاستبيان. تحققي من صلاحيات الحساب.')
@@ -812,6 +824,7 @@ export function ImpactSurveyAdmin() {
           <label>عنوان الاستبيان<input value={title} onChange={event => setTitle(event.target.value)} maxLength="180" placeholder="مثال: تقييم لقاء التطوير القانوني" required /></label>
           <label>وصف مختصر<textarea value={description} onChange={event => setDescription(event.target.value)} rows="2" placeholder="وضّحي للمشارك الغرض من التقييم…" /></label>
           <label>مجال التقييم<select value={category} onChange={event => setCategory(event.target.value)}><option value="meetings">اللقاءات والفعاليات</option><option value="partners">الشراكات</option><option value="teams">الفرق والأعضاء</option><option value="general">تقييم عام</option></select></label>
+          {category === 'meetings' && <label>عدد الحضور الفعلي في اللقاء<input type="number" min="0" step="1" inputMode="numeric" value={attendeesCount} onChange={event => setAttendeesCount(event.target.value)} placeholder="مثال: 800" required /><small className="athar-form-hint">أدخلي إجمالي الحضور من سجلات اللقاء، وليس عدد من أجابوا الاستبيان.</small></label>}
           <div className="athar-question-builder-head"><h3>أسئلة الاستبيان</h3><button type="button" className="impact-outline-btn" onClick={() => setQuestions(current => [...current, { prompt: '', type: 'rating', options: '', dimension: 'operational', required: true }])}>+ إضافة سؤال</button></div>
           {questions.map((question, index) => <div className="athar-question-editor" key={index}>
             <div className="athar-question-editor-title"><b>السؤال {index + 1}</b>{questions.length > 1 && <button type="button" onClick={() => setQuestions(current => current.filter((_, i) => i !== index))}>حذف</button>}</div>
@@ -832,7 +845,8 @@ export function ImpactSurveyAdmin() {
             return <article className="athar-survey-row" key={survey.id}>
               <div className="athar-survey-row-top"><span className={'athar-survey-status ' + survey.status}>{statusLabel}</span><small>{categoryLabels[survey.category] || 'عام'}</small></div>
               <h3>{survey.title}</h3><p>{survey.description || 'لا يوجد وصف مضاف.'}</p>
-              <div className="athar-survey-row-meta"><b>{responseCount.toLocaleString('ar-SA')} استجابة</b><small>{new Date(survey.created_at).toLocaleDateString('ar-SA')}</small></div>
+              <div className="athar-survey-row-meta"><b>{responseCount.toLocaleString('ar-SA')} مستجيب</b><small>{survey.attendees_count == null ? 'الحضور غير مسجل' : Number(survey.attendees_count).toLocaleString('ar-SA') + ' حضور فعلي'}</small></div>
+              {survey.attendees_count != null && <small className="athar-form-hint">نسبة الاستجابة: {survey.attendees_count > 0 ? (responseCount / survey.attendees_count * 100).toFixed(1) + '٪' : '—'} · محسوبة من الحضور الفعلي</small>}
               <div className="athar-survey-row-actions">
                 {(survey.status === 'draft' || survey.status === 'closed') && responseCount === 0 && <button className="impact-outline-btn" type="button" disabled={busyId === survey.id} onClick={() => startEditSurvey(survey)}>تعديل الاستبيان</button>}
                 {survey.status === 'draft' && <button className="impact-primary-btn" type="button" disabled={busyId === survey.id} onClick={() => setSurveyStatus(survey, 'published')}>نشر الاستبيان</button>}
