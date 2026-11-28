@@ -638,6 +638,7 @@ export function ImpactSurveyAdmin() {
   const [saving, setSaving] = useState(false)
   const [editingSurveyId, setEditingSurveyId] = useState('')
   const [busyId, setBusyId] = useState('')
+  const [attendanceDrafts, setAttendanceDrafts] = useState({})
   const [surveyFilter, setSurveyFilter] = useState('all')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -804,6 +805,24 @@ export function ImpactSurveyAdmin() {
     setBusyId('')
   }
 
+  async function saveAttendance(survey) {
+    const raw = attendanceDrafts[survey.id] ?? (survey.attendees_count == null ? '' : String(survey.attendees_count))
+    if (raw === '' || !Number.isSafeInteger(Number(raw)) || Number(raw) < 0) {
+      setError('أدخلي عدد الحضور رقمًا صحيحًا لا يقل عن صفر.')
+      return
+    }
+    setBusyId(survey.id); setError(''); setNotice('')
+    const { error: updateError } = await db.from('impact_surveys')
+      .update({ attendees_count: Number(raw), updated_at: new Date().toISOString() })
+      .eq('id', survey.id)
+    if (updateError) setError('تعذر حفظ عدد الحضور. أعيدي المحاولة.')
+    else {
+      setNotice('تم حفظ عدد الحضور الفعلي دون تعديل الاستبيان أو استجاباته.')
+      await loadSurveys()
+    }
+    setBusyId('')
+  }
+
   async function copySurveyLink(survey) {
     const url = window.location.origin + (import.meta.env.BASE_URL || '/') + 'rate/' + survey.public_token
     try { await navigator.clipboard.writeText(url); setNotice('تم نسخ رابط التقييم.') }
@@ -848,6 +867,7 @@ export function ImpactSurveyAdmin() {
               <div className="athar-survey-row-top"><span className={'athar-survey-status ' + survey.status}>{statusLabel}</span><small>{categoryLabels[survey.category] || 'عام'}</small></div>
               <h3>{survey.title}</h3><p>{survey.description || 'لا يوجد وصف مضاف.'}</p>
               <div className="athar-survey-row-meta"><b>{responseCount.toLocaleString('ar-SA')} مستجيب</b><small>{survey.attendees_count == null ? 'الحضور غير مسجل' : Number(survey.attendees_count).toLocaleString('ar-SA') + ' حضور فعلي'}</small></div>
+              {survey.category === 'meetings' && <div className="athar-survey-row-actions"><label>عدد الحضور الفعلي<input type="number" min="0" step="1" inputMode="numeric" value={attendanceDrafts[survey.id] ?? (survey.attendees_count == null ? '' : String(survey.attendees_count))} onChange={event => setAttendanceDrafts(current => ({ ...current, [survey.id]: event.target.value }))} placeholder="أدخلي عدد الحضور" /></label><button className="impact-primary-btn" type="button" disabled={busyId === survey.id} onClick={() => saveAttendance(survey)}>{busyId === survey.id ? 'جارٍ الحفظ…' : 'حفظ عدد الحضور'}</button></div>}
               {survey.attendees_count != null && <small className="athar-form-hint">نسبة الاستجابة: {survey.attendees_count > 0 ? (responseCount / survey.attendees_count * 100).toFixed(1) + '٪' : '—'} · محسوبة من الحضور الفعلي</small>}
               <div className="athar-survey-row-actions">
                 {(survey.status === 'draft' || survey.status === 'closed') && responseCount === 0 && <button className="impact-outline-btn" type="button" disabled={busyId === survey.id} onClick={() => startEditSurvey(survey)}>تعديل الاستبيان</button>}
