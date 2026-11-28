@@ -217,7 +217,9 @@ export function ImpactCategoryDashboard({ category }) {
   const active = surveys.filter(item => item.status === 'published').length
   const attendanceKnown = surveys.filter(item => item.attendees_count !== null && item.attendees_count !== undefined)
   const totalAttendees = attendanceKnown.reduce((sum, item) => sum + Number(item.attendees_count || 0), 0)
-  const responseRate = totalAttendees > 0 ? (responses.length / totalAttendees * 100).toFixed(1) : null
+  const attendanceKnownIds = new Set(attendanceKnown.map(item => item.id))
+  const responsesWithKnownAttendance = responses.filter(item => attendanceKnownIds.has(item.survey_id))
+  const responseRate = totalAttendees > 0 ? (responsesWithKnownAttendance.length / totalAttendees * 100).toFixed(1) : null
   const hijriMonthFormatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { year: 'numeric', month: 'numeric', timeZone: 'Asia/Riyadh' })
   const hijriLabelFormatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { year: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' })
   const getHijriMonth = date => {
