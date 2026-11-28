@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")
     const serviceKey = getServiceKey()
     const apiKey = Deno.env.get("OPENAI_API_KEY")
-    const monthlyLimit = Number(Deno.env.get("IMPACT_AI_MONTHLY_LIMIT") || 0)
+    const monthlyLimit = Number(Deno.env.get("IMPACT_AI_MONTHLY_LIMIT") || "100")
     if (!url || !anonKey || !serviceKey || !apiKey) {
       console.error("Impact assistant configuration check", {
         SUPABASE_URL: Boolean(url),
@@ -171,6 +171,7 @@ Deno.serve(async (req) => {
     if (!Number.isInteger(monthlyLimit) || monthlyLimit < 1) {
       console.error("Impact assistant monthly limit invalid", {
         IMPACT_AI_MONTHLY_LIMIT_PRESENT: Boolean(Deno.env.get("IMPACT_AI_MONTHLY_LIMIT")),
+        IMPACT_AI_MONTHLY_LIMIT_USING_DEFAULT: !Deno.env.get("IMPACT_AI_MONTHLY_LIMIT"),
         IMPACT_AI_MONTHLY_LIMIT_VALID: Number.isInteger(monthlyLimit) && monthlyLimit >= 1,
       })
       return json({ error: "إعداد سقف الاستخدام الشهري غير صالح." }, 503)
