@@ -215,7 +215,26 @@ export function ImpactCategoryDashboard({ category }) {
   const ratings = responses.flatMap(row => Object.entries(row.answers || {}).filter(([id, value]) => questionIds.has(id) && Number.isFinite(Number(value)) && Number(value) >= 1 && Number(value) <= 5).map(([id, value]) => ({ id, value: Number(value) })))
   const average = ratings.length ? (ratings.reduce((sum, item) => sum + item.value, 0) / ratings.length).toFixed(1) : '0.0'
   const active = surveys.filter(item => item.status === 'published').length
-  const monthly = Array.from({ length: 6 }, (_, index) => { const date = new Date(); date.setDate(1); date.setMonth(date.getMonth() - (5-index)); return { key: date.getFullYear() + '-' + date.getMonth(), label: date.toLocaleDateString('ar-SA', { month: 'short' }), total: responses.filter(row => { const d = new Date(row.submitted_at); return d.getFullYear() === date.getFullYear() && d.getMonth() === date.getMonth() }).length } })
+  const hijriMonthNames = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة']
+  const hijriFormatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { year: 'numeric', month: 'numeric' })
+  const getHijriMonthKey = date => {
+    const parts = hijriFormatter.formatToParts(date)
+    const year = Number(parts.find(part => part.type === 'year')?.value)
+    const month = Number(parts.find(part => part.type === 'month')?.value)
+    return year * 12 + month
+  }
+  const currentHijriKey = getHijriMonthKey(new Date())
+  const responseCountsByHijriMonth = new Map()
+  responses.forEach(row => {
+    const key = getHijriMonthKey(new Date(row.submitted_at))
+    responseCountsByHijriMonth.set(key, (responseCountsByHijriMonth.get(key) || 0) + 1)
+  })
+  const monthly = Array.from({ length: 6 }, (_, index) => {
+    const key = currentHijriKey - (5 - index)
+    const monthNumber = ((key - 1) % 12) + 1
+    const year = Math.floor((key - 1) / 12)
+    return { key, label: hijriMonthNames[monthNumber - 1], total: responseCountsByHijriMonth.get(key) || 0, year }
+  })
   const maxMonthly = Math.max(1, ...monthly.map(item => item.total))
   const questionResults = data.questions.filter(q => surveyIds.has(q.survey_id)).map(question => {
     const values = responses.map(row => (row.answers || {})[question.id]).filter(value => value !== undefined && value !== null && value !== '')
