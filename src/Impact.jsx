@@ -202,6 +202,48 @@ export function ImpactHome() {
   )
 }
 
+
+function AtharDashboardReport({ category, meta }) {
+  const [report, setReport] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [session, setSession] = useState(null)
+  useEffect(() => {
+    if (!db) return
+    db.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data: { subscription } } = db.auth.onAuthStateChange((_event, current) => setSession(current))
+    return () => subscription.unsubscribe()
+  }, [])
+  async function createReport() {
+    if (!session?.access_token || busy) return
+    setBusy(true); setError(''); setReport(null)
+    try {
+      const { data, error: invokeError } = await db.functions.invoke('impact-assistant', {
+        body: { portal: category, mode: 'report', messages: [{ role: 'user', content: 'أنشئ تقريرًا تحليليًا من مؤشرات قاعدة البيانات المرتبطة بهذه اللوحة فقط. لا تستخدم أي معلومات من خارج البيانات.' }] }
+      })
+      if (invokeError || !data?.report) throw new Error(data?.error || invokeError?.message || 'تعذر إنشاء التقرير.')
+      setReport(data.report)
+    } catch (err) { setError(err.message || 'تعذر إنشاء التقرير.') }
+    finally { setBusy(false) }
+  }
+  return <section className="athar-report-panel">
+    <div className="athar-dashboard-section-head"><div><span className="eyebrow">AI · EVIDENCE-BASED REPORT</span><h2>تقرير {meta.shortTitle}</h2></div><button type="button" className="impact-primary" onClick={createReport} disabled={busy || !session?.access_token}>{busy ? 'جارٍ إعداد التقرير…' : 'إنشاء التقرير ✧'}</button></div>
+    <p className="athar-report-hint">يُنشأ التقرير من مؤشرات هذه اللوحة وبياناتها المسجلة فقط، ويُظهر البيانات غير المتوفرة بوضوح.</p>
+    {error && <div className="impact-inline-notice" role="alert">{error}</div>}
+    {report && <article className="athar-print-report" id="athar-print-report">
+      <header><span>NAHJ LEGAL · ATHAR</span><h1>{report.title || 'تقرير قياس الأثر'}</h1><p>{meta.title}</p><small>تاريخ الإصدار: {new Date().toLocaleDateString('ar-SA', { timeZone: 'Asia/Riyadh' })}</small></header>
+      <section><h2>الملخص التنفيذي</h2><p>{report.executive_summary || 'غير متوفر'}</p></section>
+      <section><h2>المؤشرات وقراءة النتائج</h2>{report.indicators?.length ? report.indicators.map((item,index)=><div className="athar-print-indicator" key={index}><b>{item.name}</b><strong>{item.value ?? 'غير متوفر'}</strong><p>{item.interpretation}</p><small>الدليل: {item.evidence || 'غير متوفر'}</small></div>) : <p>لا توجد مؤشرات كافية.</p>}</section>
+      <section className="athar-print-columns"><div><h2>نقاط القوة المدعومة</h2><ul>{(report.strengths || []).map((x,i)=><li key={i}>{x}</li>)}</ul></div><div><h2>الفجوات والبيانات الناقصة</h2><ul>{(report.gaps || []).map((x,i)=><li key={i}>{x}</li>)}</ul></div></section>
+      <section><h2>التوصيات التحسينية</h2>{report.recommendations?.length ? report.recommendations.map((item,index)=><div className="athar-print-indicator" key={index}><b>{item.action}</b><p>{item.rationale}</p><small>الأولوية: {item.priority || 'غير محددة'}</small></div>) : <p>لا توجد توصيات يمكن إسنادها إلى المؤشرات المتاحة.</p>}</section>
+      <section><h2>جودة البيانات وحدود التقرير</h2><p>{report.data_quality || 'غير محدد'}</p><ul>{(report.limitations || []).map((x,i)=><li key={i}>{x}</li>)}</ul></section>
+      <section><h2>متابعة التحسين</h2><ul>{(report.follow_up || []).map((x,i)=><li key={i}>{x}</li>)}</ul></section>
+      <footer>أُعد هذا التقرير آليًا اعتمادًا على البيانات المسجلة في لوحة أثَر المحددة فقط. التوصيات مقترحات للمراجعة وليست قرارات معتمدة.</footer>
+      <div className="athar-report-screen-actions"><button type="button" className="impact-primary" onClick={() => window.print()}>طباعة التقرير / حفظ PDF</button></div>
+    </article>}
+  </section>
+}
+
 export function ImpactCategoryDashboard({ category }) {
   const access = useImpactAccess()
   const data = useAtharSurveyData(access.allowed)
@@ -279,6 +321,7 @@ export function ImpactCategoryDashboard({ category }) {
       <section className="athar-indicator-list">
         {questionResults.length ? questionResults.map((item, index) => <article className="athar-indicator-row" key={item.id}><div><small>مؤشر {String(index + 1).padStart(2, '0')} · {item.question_type === 'rating' ? 'تقييم رقمي' : item.question_type === 'choice' ? 'اختيار من متعدد' : 'إجابة نصية'}</small><h3>{item.prompt}</h3><span>{item.count.toLocaleString('ar-SA')} إجابة</span></div>{item.question_type === 'rating' ? <><strong>{item.ratingsCount ? item.average.toFixed(1) : '—'}<small>{item.ratingsCount ? ' / 5' : ' بانتظار التقييم'}</small></strong><div className="athar-indicator-track"><i style={{ width: (item.average / 5 * 100) + '%' }} /></div><div className="athar-choice-breakdown">{item.ratingDistribution.map(answer => <div key={answer.option}><span>التقييم {answer.option} من 5</span><b>{answer.count.toLocaleString('ar-SA')} · {answer.percentage.toFixed(1)}٪</b><i style={{ width: answer.percentage + '%' }} /></div>)}</div></> : item.question_type === 'choice' ? <div className="athar-choice-breakdown">{item.choices.map(choice => <div key={choice.option}><span>{choice.option}</span><b>{choice.count.toLocaleString('ar-SA')} · {choice.percentage.toFixed(1)}٪</b><i style={{ width: choice.percentage + '%' }} /></div>)}</div> : <div className="athar-text-responses">{item.textAnswers.length ? item.textAnswers.map((answer, answerIndex) => <p key={answerIndex}>“{answer}”</p>) : <small>لا توجد إجابات نصية بعد.</small>}</div>}</article>) : <><div className="athar-dimension-grid">{meta.dimensions.map((dimension, index) => <article className="athar-dimension-card" key={dimension}><span>مؤشر {String(index + 1).padStart(2, '0')}</span><h3>{dimension}</h3><strong>—</strong><small>بانتظار إعداد التقييمات وورود البيانات</small></article>)}</div><div className="athar-chart-empty">المؤشرات الأساسية جاهزة لهذا المجال. ستظهر نتائج القياس تلقائيًا هنا بعد إضافة الأسئلة واستقبال أول الاستجابات.</div></>}
       </section>
+      <AtharDashboardReport category={category} meta={meta} />
       <section className="athar-next-step"><div><span className="eyebrow">NEXT STEP</span><h2>{surveys.length ? 'طوّري أدوات القياس باستمرار' : 'ابدئي بإنشاء أول استبيان لهذا المجال'}</h2><p>أنشئي استبيانًا مرتبطًا بهذا المجال لتجميع بيانات قابلة للمقارنة وتحليلها.</p></div><Link className="impact-primary" to="/admin/impact/surveys">إدارة الاستبيانات ←</Link></section>
     </main>
   )
