@@ -647,7 +647,7 @@ export function ImpactSurveyAdmin() {
 
   async function loadSurveys() {
     const [surveyResult, responseResult] = await Promise.all([
-      db.from('impact_surveys').select('id,title,description,category,status,public_token,created_at').order('created_at', { ascending: false }).limit(200),
+      db.from('impact_surveys').select('id,title,description,category,status,public_token,attendees_count,created_at').order('created_at', { ascending: false }).limit(200),
       db.from('impact_survey_responses').select('id,survey_id,submitted_at').order('submitted_at', { ascending: false }).limit(3000)
     ])
     if (surveyResult.error || responseResult.error) {
