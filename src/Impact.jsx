@@ -215,32 +215,45 @@ export function ImpactCategoryDashboard({ category }) {
   const ratings = responses.flatMap(row => Object.entries(row.answers || {}).filter(([id, value]) => questionIds.has(id) && Number.isFinite(Number(value)) && Number(value) >= 1 && Number(value) <= 5).map(([id, value]) => ({ id, value: Number(value) })))
   const average = ratings.length ? (ratings.reduce((sum, item) => sum + item.value, 0) / ratings.length).toFixed(1) : '0.0'
   const active = surveys.filter(item => item.status === 'published').length
-  const hijriMonthNames = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة']
-  const hijriFormatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { year: 'numeric', month: 'numeric', timeZone: 'Asia/Riyadh' })
-  const getHijriMonthKey = date => {
-    const parts = hijriFormatter.formatToParts(date)
-    const year = Number(parts.find(part => part.type === 'year')?.value)
-    const month = Number(parts.find(part => part.type === 'month')?.value)
-    return year * 12 + month
+  const hijriMonthFormatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { year: 'numeric', month: 'numeric', timeZone: 'Asia/Riyadh' })
+  const hijriLabelFormatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { year: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' })
+  const getHijriMonth = date => {
+    const parts = hijriMonthFormatter.formatToParts(date)
+    const year = parts.find(part => part.type === 'year')?.value || ''
+    const month = parts.find(part => part.type === 'month')?.value || ''
+    return { key: year + '-' + month, label: hijriLabelFormatter.format(date) }
   }
-  const currentHijriKey = getHijriMonthKey(new Date())
   const responseCountsByHijriMonth = new Map()
   responses.forEach(row => {
-    const key = getHijriMonthKey(new Date(row.submitted_at))
-    responseCountsByHijriMonth.set(key, (responseCountsByHijriMonth.get(key) || 0) + 1)
+    const bucket = getHijriMonth(new Date(row.submitted_at))
+    responseCountsByHijriMonth.set(bucket.key, (responseCountsByHijriMonth.get(bucket.key) || 0) + 1)
   })
-  const monthly = Array.from({ length: 6 }, (_, index) => {
-    const key = currentHijriKey - index
-    const monthNumber = ((key - 1) % 12) + 1
-    const year = Math.floor((key - 1) / 12)
-    return { key, label: hijriMonthNames[monthNumber - 1], total: responseCountsByHijriMonth.get(key) || 0, year }
-  })
+  const monthly = []
+  let monthCursor = new Date()
+  for (let index = 0; index < 6; index += 1) {
+    const bucket = getHijriMonth(monthCursor)
+    monthly.push({ key: bucket.key, label: bucket.label, total: responseCountsByHijriMonth.get(bucket.key) || 0 })
+    let previousCursor = new Date(monthCursor.getTime() - 86400000)
+    let attempts = 0
+    while (getHijriMonth(previousCursor).key === bucket.key && attempts < 32) {
+      previousCursor = new Date(previousCursor.getTime() - 86400000)
+      attempts += 1
+    }
+    monthCursor = previousCursor
+  }
   const maxMonthly = Math.max(1, ...monthly.map(item => item.total))
   const questionResults = data.questions.filter(q => surveyIds.has(q.survey_id)).map(question => {
     const values = responses.map(row => (row.answers || {})[question.id]).filter(value => value !== undefined && value !== null && value !== '')
     const ratings = values.map(Number).filter(value => Number.isFinite(value) && value >= 1 && value <= 5)
-    const choices = question.question_type === 'choice' ? (question.options || []).map(option => ({ option, count: values.filter(value => value === option).length })) : []
-    return { ...question, average: ratings.length ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length : 0, count: values.length, ratingsCount: ratings.length, choices, textAnswers: question.question_type === 'text' ? values.slice(-8).reverse() : [] }
+    const ratingDistribution = question.question_type === 'rating' ? [1, 2, 3, 4, 5].map(value => {
+      const count = ratings.filter(answer => answer === value).length
+      return { option: String(value), count, percentage: ratings.length ? count / ratings.length * 100 : 0 }
+    }) : []
+    const choices = question.question_type === 'choice' ? (question.options || []).map(option => {
+      const count = values.filter(value => value === option).length
+      return { option, count, percentage: values.length ? count / values.length * 100 : 0 }
+    }) : []
+    return { ...question, average: ratings.length ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length : 0, count: values.length, ratingsCount: ratings.length, ratingDistribution, choices, textAnswers: question.question_type === 'text' ? values.slice(-8).reverse() : [] }
   })
   return (
     <main className="impact-page athar-dashboard">
@@ -255,9 +268,9 @@ export function ImpactCategoryDashboard({ category }) {
       </section>
       <section className="athar-dashboard-section-head"><div><span className="eyebrow">RESPONSE TREND</span><h2>تطور الاستجابات</h2></div><span className="athar-panel-unit">آخر 6 أشهر · {meta.shortTitle}</span></section>
       <section className="athar-panel"><div className="athar-bar-chart" style={{ direction: 'rtl' }}>{monthly.map(item => <div className="athar-bar-column" key={item.key}><strong>{data.loading ? '—' : item.total}</strong><div className="athar-bar-track"><i style={{ height: data.loading ? '0%' : (item.total / maxMonthly * 100) + '%' }} /></div><small>{item.label}</small></div>)}</div>{!data.loading && responses.length === 0 && <div className="athar-chart-empty">بانتظار أول استجابة لهذا المجال؛ ستظهر حركة التقييم هنا.</div>}</section>
-      <section className="athar-dashboard-section-head"><div><span className="eyebrow">INDICATOR BREAKDOWN</span><h2>نتائج مؤشرات التقييم</h2></div><span className="athar-panel-unit">متوسط من 5</span></section>
+      <section className="athar-dashboard-section-head"><div><span className="eyebrow">INDICATOR BREAKDOWN</span><h2>الإحصائيات التفصيلية للإجابات</h2></div><span className="athar-panel-unit">متوسط من 5</span></section>
       <section className="athar-indicator-list">
-        {questionResults.length ? questionResults.map((item, index) => <article className="athar-indicator-row" key={item.id}><div><small>مؤشر {String(index + 1).padStart(2, '0')} · {item.question_type === 'rating' ? 'تقييم رقمي' : item.question_type === 'choice' ? 'اختيار من متعدد' : 'إجابة نصية'}</small><h3>{item.prompt}</h3><span>{item.count.toLocaleString('ar-SA')} إجابة</span></div>{item.question_type === 'rating' ? <><strong>{item.ratingsCount ? item.average.toFixed(1) : '—'}<small>{item.ratingsCount ? ' / 5' : ' بانتظار التقييم'}</small></strong><div className="athar-indicator-track"><i style={{ width: (item.average / 5 * 100) + '%' }} /></div></> : item.question_type === 'choice' ? <div className="athar-choice-breakdown">{item.choices.map(choice => <div key={choice.option}><span>{choice.option}</span><b>{choice.count.toLocaleString('ar-SA')}</b><i style={{ width: (item.count ? choice.count / item.count * 100 : 0) + '%' }} /></div>)}</div> : <div className="athar-text-responses">{item.textAnswers.length ? item.textAnswers.map((answer, answerIndex) => <p key={answerIndex}>“{answer}”</p>) : <small>لا توجد إجابات نصية بعد.</small>}</div>}</article>) : <><div className="athar-dimension-grid">{meta.dimensions.map((dimension, index) => <article className="athar-dimension-card" key={dimension}><span>مؤشر {String(index + 1).padStart(2, '0')}</span><h3>{dimension}</h3><strong>—</strong><small>بانتظار إعداد التقييمات وورود البيانات</small></article>)}</div><div className="athar-chart-empty">المؤشرات الأساسية جاهزة لهذا المجال. ستظهر نتائج القياس تلقائيًا هنا بعد إضافة الأسئلة واستقبال أول الاستجابات.</div></>}
+        {questionResults.length ? questionResults.map((item, index) => <article className="athar-indicator-row" key={item.id}><div><small>مؤشر {String(index + 1).padStart(2, '0')} · {item.question_type === 'rating' ? 'تقييم رقمي' : item.question_type === 'choice' ? 'اختيار من متعدد' : 'إجابة نصية'}</small><h3>{item.prompt}</h3><span>{item.count.toLocaleString('ar-SA')} إجابة</span></div>{item.question_type === 'rating' ? <><strong>{item.ratingsCount ? item.average.toFixed(1) : '—'}<small>{item.ratingsCount ? ' / 5' : ' بانتظار التقييم'}</small></strong><div className="athar-indicator-track"><i style={{ width: (item.average / 5 * 100) + '%' }} /></div><div className="athar-choice-breakdown">{item.ratingDistribution.map(answer => <div key={answer.option}><span>التقييم {answer.option} من 5</span><b>{answer.count.toLocaleString('ar-SA')} · {answer.percentage.toFixed(1)}٪</b><i style={{ width: answer.percentage + '%' }} /></div>)}</div></> : item.question_type === 'choice' ? <div className="athar-choice-breakdown">{item.choices.map(choice => <div key={choice.option}><span>{choice.option}</span><b>{choice.count.toLocaleString('ar-SA')} · {choice.percentage.toFixed(1)}٪</b><i style={{ width: choice.percentage + '%' }} /></div>)}</div> : <div className="athar-text-responses">{item.textAnswers.length ? item.textAnswers.map((answer, answerIndex) => <p key={answerIndex}>“{answer}”</p>) : <small>لا توجد إجابات نصية بعد.</small>}</div>}</article>) : <><div className="athar-dimension-grid">{meta.dimensions.map((dimension, index) => <article className="athar-dimension-card" key={dimension}><span>مؤشر {String(index + 1).padStart(2, '0')}</span><h3>{dimension}</h3><strong>—</strong><small>بانتظار إعداد التقييمات وورود البيانات</small></article>)}</div><div className="athar-chart-empty">المؤشرات الأساسية جاهزة لهذا المجال. ستظهر نتائج القياس تلقائيًا هنا بعد إضافة الأسئلة واستقبال أول الاستجابات.</div></>}
       </section>
       <section className="athar-next-step"><div><span className="eyebrow">NEXT STEP</span><h2>{surveys.length ? 'طوّري أدوات القياس باستمرار' : 'ابدئي بإنشاء أول استبيان لهذا المجال'}</h2><p>أنشئي استبيانًا مرتبطًا بهذا المجال لتجميع بيانات قابلة للمقارنة وتحليلها.</p></div><Link className="impact-primary" to="/admin/impact/surveys">إدارة الاستبيانات ←</Link></section>
     </main>
