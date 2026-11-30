@@ -200,6 +200,7 @@ export function ImpactHome() {
       <section className="athar-category-grid">
         {categories.map(item => <AtharCategoryCard key={item.id} item={item} count={data.surveys.filter(s => s.category === item.id).length} replies={data.responses.filter(r => data.surveys.some(s => s.id === r.survey_id && s.category === item.id)).length} />)}
       </section>
+      <section className="athar-baqaa-entry"><div className="athar-baqaa-entry-mark">بقاء <i>✧</i></div><div className="athar-baqaa-entry-copy"><span className="eyebrow">SUSTAINABILITY · WITHIN ATHAR</span><h2>بقاء | لقياس استدامة العمل</h2><p>المسار المخصص لقياس استدامة البرامج والمبادرات والشراكات والمعرفة والمخرجات، ضمن منظومة قياس الأثر والاستدامة.</p></div><Link className="impact-primary" to="/impact/baqaa">استكشف مؤشرات الاستدامة ←</Link></section>
       <section className="athar-next-step"><div><span className="eyebrow">BUILD YOUR MEASUREMENT</span><h2>{en ? "Every response brings impact into focus" : "كل استجابة تضيف قراءة أوضح للأثر"}</h2><p>{en ? "Create a survey, choose its area, and share it with the target audience. Results appear in the matching dashboard." : "أنشئي استبيانًا وحددي المجال، ثم شاركي الرابط مع الفئة المستهدفة. ستظهر نتائجه في لوحة المجال المناسبة."}</p></div><Link className="impact-primary" to="/admin/impact/surveys">{en ? "Create a Survey ←" : "إنشاء استبيان جديد ←"}</Link></section>
     </main>
   )
