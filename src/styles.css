@@ -740,3 +740,18 @@
 .athar-rating-circles button small{font-size:9px;color:#aebdc5;white-space:nowrap;}
 .athar-rating-circles button.selected small{color:#f0e5cb;}
 @media(max-width:700px){.athar-kpi-circular-grid{grid-template-columns:1fr}.athar-kpi-circular{gap:15px;padding:17px}.athar-kpi-circle{width:96px;height:96px;flex-basis:96px}.athar-rating-circles{gap:10px;justify-content:space-between}.athar-rating-circles button{min-width:48px}.athar-rating-circles .athar-rating-circle{width:43px;height:43px}}
+
+
+/* Athar rating distribution: clear circular score breakdown */
+.athar-rating-summary{display:flex;align-items:center;margin:12px 0 18px}
+.athar-rating-summary>strong{font-size:25px;color:#f0e5cb;display:flex;align-items:baseline;gap:8px}
+.athar-rating-summary>strong small{font-size:11px;color:#aebdc5;font-weight:500}
+.athar-rating-distribution{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,2vw,22px);align-items:start;margin:18px 0 8px}
+.athar-rating-result{display:flex;min-width:0;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.athar-rating-result-ring{width:clamp(58px,7vw,82px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--rating-color) var(--rating-fill),rgba(255,255,255,.09) 0);box-shadow:0 5px 22px color-mix(in srgb,var(--rating-color) 12%,transparent)}
+.athar-rating-result-ring:before{content:"";position:absolute;inset:6px;border-radius:50%;background:linear-gradient(145deg,#1a3446,#102431);border:1px solid color-mix(in srgb,var(--rating-color) 38%,transparent)}
+.athar-rating-result-ring strong{position:relative;z-index:1;color:var(--rating-color);font-size:21px}
+.athar-rating-result>b{font-size:12px;color:#e9e1d0}
+.athar-rating-result>span{font-size:10px;color:#aebdc5;line-height:1.6}
+.athar-rating-scale-note{margin:16px 0 2px;padding-top:12px;border-top:1px solid rgba(216,189,131,.13);color:#aebdc5;font-size:10px;line-height:1.9}
+@media(max-width:520px){.athar-rating-distribution{gap:5px}.athar-rating-result-ring{width:48px}.athar-rating-result-ring strong{font-size:16px}.athar-rating-result>b{font-size:10px}.athar-rating-result>span{font-size:9px}}
