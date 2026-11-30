@@ -1006,7 +1006,7 @@ export function ImpactSurveyPublic({ token }) {
   }
 
   return (
-    <main className="impact-page athar-public-survey">
+    <main className="impact-page athar-public-survey" dir={en ? "ltr" : "rtl"}>
       <div className="athar-public-brand"><span>أثَــر</span><small>NAHJ LEGAL · FEEDBACK PORTAL</small><button type="button" className="language-switch" onClick={()=>setLang(en?"ar":"en")}>{en?"العربية":"English"} ↔</button></div>
       {loading ? <section className="athar-public-card center"><div className="athar-loading-mark">✧</div><h1>{en?"Preparing your survey":"جارٍ تجهيز نموذج التقييم"}</h1><p>{en?"Just a moment.":"لحظات ونكون جاهزين."}</p></section> :
         submitted ? <section className="athar-public-card center"><div className="athar-success-mark">✓</div><span className="eyebrow">RESPONSE RECEIVED</span><h1>{en?"Thank you for participating":"شكرًا لمشاركتك"}</h1><p>{en?"Your response has been received and will help us improve the experience and its impact.":"وصل تقييمك بنجاح، ويساعدنا رأيك على تطوير التجربة وتحسين أثرها."}</p></section> :
@@ -1021,8 +1021,8 @@ export function ImpactSurveyPublic({ token }) {
             {question.question_type === 'text' && <textarea rows="3" maxLength="2000" value={answers[question.id] || ''} onChange={event => setAnswers(current => ({ ...current, [question.id]: event.target.value }))} placeholder={en?"Write your answer here…":"اكتبي إجابتك هنا…"} />}
           </section>)}
           {error && <div className="impact-error" role="alert">{error}</div>}
-          <button className="impact-primary-btn athar-submit-response" type="submit" disabled={submitting}>{submitting ? '(en?'Submitting…':'جارٍ إرسال التقييم…') : (en?'Submit Review':'إرسال التقييم')}</button>
-          <small className="athar-privacy-note">إجاباتك تُستخدم لتحسين جودة المبادرات وقياس أثرها. لا تتضمن هذه الصفحة وصولًا إلى بيانات المنظومة الداخلية.</small>
+          <button className="impact-primary-btn athar-submit-response" type="submit" disabled={submitting}>{submitting ? (en ? 'Submitting…' : 'جارٍ إرسال التقييم…') : (en ? 'Submit Review' : 'إرسال التقييم')}</button>
+          <small className="athar-privacy-note">{en ? "Your answers are used to improve initiatives and measure their impact. This page does not expose internal system data." : "إجاباتك تُستخدم لتحسين جودة المبادرات وقياس أثرها. لا تتضمن هذه الصفحة وصولًا إلى بيانات المنظومة الداخلية."}</small>
         </form> :
         <section className="athar-public-card center"><div className="athar-loading-mark">!</div><h1>نموذج التقييم غير متاح</h1><p>{error || 'تحققي من الرابط أو تواصلي مع فريق نهج.'}</p></section>}
     </main>
