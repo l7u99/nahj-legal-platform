@@ -544,3 +544,43 @@
   #athar-print-report section{break-inside:avoid}
 }
 @media(max-width:600px){.athar-print-report{padding:18px}.athar-print-columns{grid-template-columns:1fr}}
+
+
+/* Nahj premium refresh, bilingual controls, KPI and pre/post analytics */
+.language-switch{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid rgba(217,189,125,.45);border-radius:999px;background:rgba(217,189,125,.08);color:#e5d19b;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.language-switch:hover{background:rgba(217,189,125,.16);border-color:#d9bd7d}
+.home-hero{position:relative;isolation:isolate;padding:clamp(30px,5vw,62px);border:1px solid rgba(217,189,125,.23);border-radius:26px;background:radial-gradient(ellipse at 15% 10%,rgba(217,189,125,.13),transparent 42%),linear-gradient(125deg,#1b3445 0%,#10212e 65%,#0c1a25 100%);box-shadow:0 28px 70px rgba(0,0,0,.2);overflow:hidden}
+.home-hero:after{content:"";position:absolute;inset:auto -8% -58% auto;width:390px;height:390px;border:1px solid rgba(217,189,125,.13);border-radius:50%;box-shadow:0 0 0 35px rgba(217,189,125,.025),0 0 0 75px rgba(217,189,125,.02);z-index:-1}
+.home-hero-copy h1{font-size:clamp(39px,6vw,70px);line-height:1.18;letter-spacing:-1.4px}
+.home-hero-copy>p{max-width:590px;font-size:14px;line-height:2.1;color:#bdc9cf}
+.home-hero-art{border:1px solid rgba(217,189,125,.2);border-radius:24px;background:radial-gradient(circle,rgba(217,189,125,.13),rgba(12,27,39,.12) 66%);min-height:390px}
+.gateway-card{padding:28px;background:linear-gradient(145deg,rgba(27,49,65,.98),rgba(13,29,41,.98));box-shadow:0 16px 35px rgba(0,0,0,.12)}
+.gateway-card h3{font-size:23px}
+.gateway-card>p{font-size:13px;line-height:2.05}
+.gateway-enter{margin-top:20px}
+.home-section-head h2{font-size:30px}
+.home-bottom-note{padding:28px;border:1px solid rgba(217,189,125,.18);border-radius:20px;background:linear-gradient(100deg,rgba(217,189,125,.07),rgba(18,37,51,.45))}
+.athar-prepost-panel{margin:28px 0;padding:22px;border:1px solid var(--nahj-line);border-radius:16px;background:linear-gradient(145deg,#192f40,#10212e)}
+.athar-prepost-list{display:grid;gap:12px}
+.athar-prepost-card{padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.12)}
+.athar-prepost-card>div:first-child{display:grid;gap:5px;margin-bottom:12px}
+.athar-prepost-card>div:first-child b{font-size:13px;color:#f1eadb}
+.athar-prepost-card>div:first-child small{font-size:10px;color:#92a4af}
+.athar-prepost-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.08)}
+.athar-prepost-row>span{font-size:11px;color:#d0d9de}
+.athar-prepost-row strong{font-size:12px;color:#e4cf9c;white-space:nowrap}
+.athar-prepost-row strong i{font-style:normal;color:#94a5ad;padding:0 4px}
+.athar-prepost-row em{font-size:10px;color:#9baab1;font-style:normal;white-space:nowrap}
+.athar-prepost-row em.positive{color:#8ed8b5}.athar-prepost-row em.negative{color:#e7a69a}
+.athar-kpi-toolbar{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:20px 0;padding:17px 20px;border:1px solid var(--nahj-line);border-radius:13px;background:rgba(20,40,56,.6)}
+.athar-kpi-toolbar label,.athar-kpi-target-form label{display:grid;gap:7px;color:#cbd5da;font-size:11px}
+.athar-kpi-toolbar select,.athar-kpi-target-form select,.athar-kpi-target-form input{min-width:190px;padding:10px 12px;border:1px solid #405666;border-radius:8px;background:#0c1c28;color:#f5f1e8;font:inherit;font-size:12px}
+.athar-kpi-toolbar>span{font-size:10px;color:#93a3ad}
+.athar-kpi-description{font-size:10px;line-height:1.8;color:#aab8c0;margin:9px 0 0}
+.athar-kpi-target-track{height:5px;margin-top:12px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden}
+.athar-kpi-target-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#8d7044,#e1ca91)}
+.athar-kpi-editor{margin-top:25px;padding:22px}
+.athar-kpi-target-form{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;align-items:end;gap:12px}
+.athar-kpi-target-form button{min-height:39px;white-space:nowrap}
+@media(max-width:760px){.home-hero{padding:25px 18px}.home-hero-art{min-height:230px}.athar-prepost-row{grid-template-columns:1fr auto}.athar-prepost-row em{grid-column:1/-1}.athar-kpi-target-form{grid-template-columns:1fr 1fr}.athar-kpi-target-form button{grid-column:1/-1}}
+@media(max-width:480px){.athar-kpi-target-form{grid-template-columns:1fr}.athar-kpi-target-form button{grid-column:auto}}
