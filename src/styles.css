@@ -584,3 +584,66 @@
 .athar-kpi-target-form button{min-height:39px;white-space:nowrap}
 @media(max-width:760px){.home-hero{padding:25px 18px}.home-hero-art{min-height:230px}.athar-prepost-row{grid-template-columns:1fr auto}.athar-prepost-row em{grid-column:1/-1}.athar-kpi-target-form{grid-template-columns:1fr 1fr}.athar-kpi-target-form button{grid-column:1/-1}}
 @media(max-width:480px){.athar-kpi-target-form{grid-template-columns:1fr}.athar-kpi-target-form button{grid-column:auto}}
+
+
+/* Nahj visual relaunch — editorial luxury, clearer language control, responsive portals */
+header{position:relative;z-index:20;gap:22px}
+header nav{margin-inline-start:auto;align-items:center;gap:clamp(12px,2vw,25px)}
+.language-switch-header{flex:0 0 auto;min-height:42px;padding:9px 15px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12px}
+.language-switch-icon{font-size:15px;line-height:1}
+.language-switch-arrow{opacity:.72}
+.home-v3{width:min(1240px,93%);padding-top:28px;padding-bottom:72px}
+.nahj-stage{min-height:590px;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:clamp(24px,5vw,70px);padding:clamp(30px,5.5vw,76px);border:1px solid rgba(221,193,133,.25);border-radius:30px;background:radial-gradient(ellipse at 75% 42%,rgba(188,151,87,.17),transparent 34%),radial-gradient(ellipse at 5% 100%,rgba(46,89,105,.3),transparent 48%),linear-gradient(125deg,#172f40 0%,#0e202e 56%,#0a1722 100%);box-shadow:0 34px 90px rgba(0,0,0,.3)}
+.nahj-stage:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.2;background-image:linear-gradient(rgba(218,194,145,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(218,194,145,.08) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(110deg,transparent 15%,#000 100%)}
+.nahj-stage-glow{position:absolute;width:500px;height:500px;border-radius:50%;border:1px solid rgba(224,195,137,.12);right:-180px;top:-230px;box-shadow:0 0 0 42px rgba(224,195,137,.025),0 0 0 95px rgba(224,195,137,.018);z-index:-1}
+.nahj-stage-copy{position:relative;z-index:2;max-width:650px}
+.nahj-overline{display:flex;align-items:center;gap:10px;color:#e4d1a7;font-size:10px;letter-spacing:2px;font-weight:700}
+.nahj-overline>span{width:27px;height:1px;background:#d9bd7d}
+.nahj-overline i{font-style:normal;color:#7d8e98}
+.nahj-kicker{margin:46px 0 10px;color:#d9bd7d;font-size:11px;letter-spacing:2.1px;font-weight:700}
+.nahj-stage h1{margin:0;font-size:clamp(42px,6.2vw,78px);line-height:1.2;letter-spacing:-2px;font-weight:750}
+.nahj-stage h1 em,.nahj-intro-row h2 em,.nahj-manifesto h2 em{font-style:normal;color:#dfc58e}
+.nahj-stage-description{max-width:520px;margin:23px 0 0;color:#b6c4cc;font-size:14px;line-height:2.15}
+.nahj-stage-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:32px}
+.nahj-primary-action{display:inline-flex;align-items:center;gap:26px;padding:15px 20px;border-radius:9px;background:linear-gradient(130deg,#e7d4a7,#bd9a5d);color:#142635;font-size:12px;font-weight:800;box-shadow:0 12px 30px rgba(190,153,90,.2);transition:transform .2s,box-shadow .2s}
+.nahj-primary-action:hover{transform:translateY(-3px);box-shadow:0 17px 35px rgba(190,153,90,.28)}
+.nahj-primary-action span,.nahj-secondary-action span{font-size:17px}
+.nahj-secondary-action{display:inline-flex;align-items:center;gap:12px;color:#e2d4b7;font-size:12px}
+.nahj-stage-foot{display:flex;justify-content:space-between;gap:12px;margin-top:58px;padding-top:17px;border-top:1px solid rgba(255,255,255,.12);color:#82939d;font-size:9px;letter-spacing:1.4px}
+.nahj-stage-visual{min-height:440px;position:relative;display:grid;place-items:center;isolation:isolate}
+.nahj-orbit{position:absolute;border:1px solid rgba(222,193,135,.28);border-radius:50%;transform:rotate(-28deg)}
+.nahj-orbit-one{width:min(34vw,390px);height:min(34vw,390px);box-shadow:0 0 70px rgba(218,185,120,.07)}
+.nahj-orbit-two{width:min(28vw,320px);height:min(40vw,460px);transform:rotate(48deg);border-color:rgba(222,193,135,.17)}
+.nahj-orbit-three{width:min(22vw,255px);height:min(35vw,400px);transform:rotate(-63deg);border-style:dashed;border-color:rgba(222,193,135,.19)}
+.nahj-visual-glass{width:clamp(220px,25vw,300px);height:clamp(265px,29vw,345px);position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px;border:1px solid rgba(230,208,162,.45);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.025));box-shadow:0 30px 90px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.16);backdrop-filter:blur(12px);transform:rotate(-4deg)}
+.nahj-visual-top,.nahj-visual-bottom{width:100%;display:flex;justify-content:space-between;color:#d9c69b;font-size:9px;letter-spacing:2px}
+.nahj-visual-top span:last-child{color:#8ea0aa}
+.nahj-visual-glass img{width:76%;height:70%;object-fit:contain;filter:drop-shadow(0 15px 30px rgba(0,0,0,.25))}
+.nahj-visual-bottom{justify-content:center;padding-top:12px;border-top:1px solid rgba(229,206,158,.23);font-size:8px}
+.nahj-float-tag{position:absolute;z-index:3;display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid rgba(222,193,135,.27);border-radius:9px;background:rgba(12,29,42,.82);box-shadow:0 14px 35px rgba(0,0,0,.2);backdrop-filter:blur(12px);color:#d8dfe1;font-size:9px;letter-spacing:1px}
+.nahj-float-tag span{color:#e2c78d;font-size:16px}
+.nahj-tag-top{top:12%;right:0}
+.nahj-tag-bottom{bottom:13%;left:0}
+.nahj-intro-row{display:flex;align-items:end;justify-content:space-between;gap:35px;margin:100px 0 28px}
+.nahj-intro-row h2{font-size:clamp(29px,4vw,43px);line-height:1.35;margin:12px 0 0;letter-spacing:-.8px}
+.nahj-intro-row>p{max-width:420px;margin:0 0 5px;color:#aebbc3;font-size:13px;line-height:2.1}
+.nahj-portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.nahj-portal-card{min-height:330px;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;padding:25px;border:1px solid rgba(216,194,151,.19);border-radius:19px;background:linear-gradient(145deg,#1a3345,#102230 78%);transition:transform .25s,border-color .25s,box-shadow .25s}
+.nahj-portal-card:before{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-110px;top:70px;border:1px solid rgba(220,192,137,.13);border-radius:50%;box-shadow:0 0 0 25px rgba(220,192,137,.025),0 0 0 55px rgba(220,192,137,.018)}
+.nahj-portal-card:hover{transform:translateY(-7px);border-color:rgba(225,198,143,.55);box-shadow:0 24px 50px rgba(0,0,0,.22)}
+.nahj-portal-meta{display:flex;justify-content:space-between;align-items:center;color:#cbb783;font-size:9px;letter-spacing:1.6px}
+.nahj-portal-meta b{font-size:23px;font-weight:400;color:#e2cb97}
+.nahj-portal-number{margin-top:31px;color:rgba(222,195,141,.23);font-size:43px;font-weight:300;line-height:1}
+.nahj-portal-card h3{margin:13px 0 8px;color:#f0eee8;font-size:20px;line-height:1.5}
+.nahj-portal-card p{margin:0 0 22px;color:#aebdc5;font-size:11px;line-height:2.05}
+.nahj-portal-link{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);color:#e1c78f;font-size:11px;font-weight:700}
+.nahj-portal-link i{font-size:17px;font-style:normal}
+.nahj-portal-impact{background:radial-gradient(ellipse at 90% 10%,rgba(165,135,85,.13),transparent 45%),linear-gradient(145deg,#1c3543,#10212e)}
+.nahj-portal-evaluation{background:radial-gradient(ellipse at 90% 10%,rgba(79,126,126,.15),transparent 45%),linear-gradient(145deg,#183541,#10212e)}
+.nahj-manifesto{display:grid;grid-template-columns:auto 1fr minmax(200px,.65fr);align-items:center;gap:24px;margin-top:78px;padding:34px 38px;border:1px solid rgba(220,192,137,.2);border-radius:20px;background:linear-gradient(110deg,rgba(216,188,128,.08),rgba(19,40,55,.62))}
+.nahj-manifesto-mark{color:#d9bd7d;font-family:Georgia,serif;font-size:76px;line-height:.7}
+.nahj-manifesto h2{margin:10px 0 0;font-size:clamp(22px,3vw,34px);line-height:1.45}
+.nahj-manifesto>p{margin:0;color:#aebbc3;font-size:11px;line-height:2.1}
+@media(max-width:900px){.nahj-stage{grid-template-columns:1fr;gap:10px}.nahj-stage-copy{max-width:760px}.nahj-stage-visual{min-height:370px}.nahj-orbit-one{width:300px;height:300px}.nahj-orbit-two{width:245px;height:360px}.nahj-orbit-three{width:200px;height:330px}.nahj-visual-glass{width:240px;height:290px}.nahj-portal-grid{grid-template-columns:1fr 1fr}.nahj-portal-card:last-child{grid-column:1/-1;min-height:270px}.nahj-manifesto{grid-template-columns:auto 1fr}.nahj-manifesto>p{grid-column:2}}
+@media(max-width:650px){header{align-items:center;flex-direction:row;flex-wrap:wrap;padding:13px 0}header .brand img{width:56px!important;height:56px!important}.language-switch-header{margin-inline-start:auto;min-height:39px;padding:7px 11px}header nav{order:3;width:100%;justify-content:space-between;margin:0;padding:10px 2px 2px;border-top:1px solid rgba(255,255,255,.08);font-size:11px}.home-v3{padding-top:18px}.nahj-stage{min-height:0;padding:28px 20px;border-radius:21px}.nahj-kicker{margin-top:34px}.nahj-stage h1{font-size:clamp(39px,11vw,56px);letter-spacing:-1.5px}.nahj-stage-description{font-size:12px}.nahj-stage-foot{margin-top:38px;font-size:8px}.nahj-stage-visual{min-height:330px}.nahj-intro-row{display:block;margin:66px 0 22px}.nahj-intro-row>p{margin-top:15px}.nahj-portal-grid{grid-template-columns:1fr}.nahj-portal-card,.nahj-portal-card:last-child{grid-column:auto;min-height:270px}.nahj-manifesto{grid-template-columns:1fr;gap:8px;margin-top:52px;padding:25px}.nahj-manifesto-mark{font-size:54px}.nahj-manifesto>p{grid-column:auto}.nahj-float-tag{font-size:8px;padding:9px 10px}.nahj-tag-top{right:-4px}.nahj-tag-bottom{left:-4px}}
+@media(max-width:390px){.nahj-stage-actions{gap:16px}.nahj-primary-action{padding:13px 14px}.nahj-stage-foot span:first-child{max-width:220px;line-height:1.8}.brand small{font-size:9px}}
