@@ -258,7 +258,7 @@ export function ImpactCategoryDashboard({ category }) {
   const surveys = data.surveys.filter(item => item.category === category)
   const surveyIds = new Set(surveys.map(item => item.id))
   const responses = data.responses.filter(item => surveyIds.has(item.survey_id))
-  const questionIds = new Set(data.questions.filter(item => surveyIds.has(item.survey_id) && item.question_type === 'rating').map(item => item.id))
+  const questionIds = new Set(data.questions.filter(item => surveyIds.has(item.survey_id) && item.question_type === 'rating' && !(Array.isArray(item.options) && item.options.includes(10))).map(item => item.id))
   const ratings = responses.flatMap(row => Object.entries(row.answers || {}).filter(([id, value]) => questionIds.has(id) && Number.isFinite(Number(value)) && Number(value) >= 1 && Number(value) <= 5).map(([id, value]) => ({ id, value: Number(value) })))
   const average = ratings.length ? (ratings.reduce((sum, item) => sum + item.value, 0) / ratings.length).toFixed(1) : '0.0'
   const active = surveys.filter(item => item.status === 'published').length
@@ -296,16 +296,20 @@ export function ImpactCategoryDashboard({ category }) {
   const maxMonthly = Math.max(1, ...monthly.map(item => item.total))
   const questionResults = data.questions.filter(q => surveyIds.has(q.survey_id)).map(question => {
     const values = responses.map(row => (row.answers || {})[question.id]).filter(value => value !== undefined && value !== null && value !== '')
-    const ratings = values.map(Number).filter(value => Number.isFinite(value) && value >= 1 && value <= 5)
-    const ratingDistribution = question.question_type === 'rating' ? [1, 2, 3, 4, 5].map(value => {
+    const ratingMax = question.question_type === 'rating' && Array.isArray(question.options) && question.options.includes(10) ? 10 : 5
+    const ratings = values.map(Number).filter(value => Number.isFinite(value) && value >= 1 && value <= ratingMax)
+    const ratingDistribution = question.question_type === 'rating' ? Array.from({ length: ratingMax }, (_, index) => index + 1).map(value => {
       const count = ratings.filter(answer => answer === value).length
       return { option: String(value), count, percentage: ratings.length ? count / ratings.length * 100 : 0 }
     }) : []
+    const promoters = ratingMax === 10 ? ratings.filter(value => value >= 9).length : 0
+    const detractors = ratingMax === 10 ? ratings.filter(value => value <= 6).length : 0
+    const nps = ratingMax === 10 && ratings.length ? Math.round((promoters - detractors) / ratings.length * 100) : null
     const choices = question.question_type === 'choice' ? (question.options || []).map(option => {
       const count = values.filter(value => value === option).length
       return { option, count, percentage: values.length ? count / values.length * 100 : 0 }
     }) : []
-    return { ...question, average: ratings.length ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length : 0, count: values.length, ratingsCount: ratings.length, ratingDistribution, choices, textAnswers: question.question_type === 'text' ? values.slice(-8).reverse() : [] }
+    return { ...question, ratingMax, nps, promoters, detractors, average: ratings.length ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length : 0, count: values.length, ratingsCount: ratings.length, ratingDistribution, choices, textAnswers: question.question_type === 'text' ? values.slice(-8).reverse() : [] }
   })
   return (
     <main className="impact-page athar-dashboard">
@@ -322,9 +326,9 @@ export function ImpactCategoryDashboard({ category }) {
       </section>
       <section className="athar-dashboard-section-head"><div><span className="eyebrow">RESPONSE TREND</span><h2>تطور الاستجابات</h2></div><span className="athar-panel-unit">آخر 6 أشهر · {meta.shortTitle}</span></section>
       <section className="athar-panel"><div className="athar-bar-chart" style={{ direction: 'rtl' }}>{monthly.map(item => <div className="athar-bar-column" key={item.key}><strong>{data.loading ? '—' : item.total}</strong><div className="athar-bar-track"><i style={{ height: data.loading ? '0%' : (item.total / maxMonthly * 100) + '%' }} /></div><small>{item.label}</small></div>)}</div>{!data.loading && responses.length === 0 && <div className="athar-chart-empty">بانتظار أول استجابة لهذا المجال؛ ستظهر حركة التقييم هنا.</div>}</section>
-      <section className="athar-dashboard-section-head"><div><span className="eyebrow">INDICATOR BREAKDOWN</span><h2>الإحصائيات التفصيلية للإجابات</h2></div><span className="athar-panel-unit">متوسط من 5</span></section>
+      <section className="athar-dashboard-section-head"><div><span className="eyebrow">INDICATOR BREAKDOWN</span><h2>الإحصائيات التفصيلية للإجابات</h2></div><span className="athar-panel-unit">متوسط التقييم · ومؤشر التوصية من 10</span></section>
       <section className="athar-indicator-list">
-        {questionResults.length ? questionResults.map((item, index) => <article className="athar-indicator-row" key={item.id}><div><small>مؤشر {String(index + 1).padStart(2, '0')} · {item.question_type === 'rating' ? 'تقييم رقمي' : item.question_type === 'choice' ? 'اختيار من متعدد' : 'إجابة نصية'}</small><h3>{item.prompt}</h3><span>{item.count.toLocaleString('ar-SA')} إجابة</span></div>{item.question_type === 'rating' ? <><div className="athar-rating-summary"><strong>{item.ratingsCount ? item.average.toFixed(1) : '—'}<small>{item.ratingsCount ? ' / 5 متوسط التقييم' : 'بانتظار التقييم'}</small></strong></div><div className="athar-rating-distribution" aria-label="توزيع التقييمات من واحد إلى خمسة">{item.ratingDistribution.map(answer => { const labels = { '1': 'ضعيف', '2': 'مقبول', '3': 'جيد', '4': 'جيد جدًا', '5': 'ممتاز' }; const colors = { '1': '#d97870', '2': '#d99a68', '3': '#d7bd72', '4': '#91b99a', '5': '#52b99a' }; return <div className="athar-rating-result" key={answer.option}><div className="athar-rating-result-ring" style={{ '--rating-color': colors[answer.option], '--rating-fill': answer.percentage + '%' }}><strong>{answer.option}</strong></div><b>{labels[answer.option]}</b><span>{answer.count.toLocaleString('ar-SA')} · {answer.percentage.toFixed(1)}٪</span></div> })}</div><p className="athar-rating-scale-note">مقياس التقييم: ١ ضعيف · ٢ مقبول · ٣ جيد · ٤ جيد جدًا · ٥ ممتاز</p></> : item.question_type === 'choice' ? <div className="athar-choice-breakdown">{item.choices.map(choice => <div key={choice.option}><span>{choice.option}</span><b>{choice.count.toLocaleString('ar-SA')} · {choice.percentage.toFixed(1)}٪</b><i style={{ width: choice.percentage + '%' }} /></div>)}</div> : <div className="athar-text-responses">{item.textAnswers.length ? item.textAnswers.map((answer, answerIndex) => <p key={answerIndex}>“{answer}”</p>) : <small>لا توجد إجابات نصية بعد.</small>}</div>}</article>) : <><div className="athar-dimension-grid">{meta.dimensions.map((dimension, index) => <article className="athar-dimension-card" key={dimension}><span>مؤشر {String(index + 1).padStart(2, '0')}</span><h3>{dimension}</h3><strong>—</strong><small>بانتظار إعداد التقييمات وورود البيانات</small></article>)}</div><div className="athar-chart-empty">المؤشرات الأساسية جاهزة لهذا المجال. ستظهر نتائج القياس تلقائيًا هنا بعد إضافة الأسئلة واستقبال أول الاستجابات.</div></>}
+        {questionResults.length ? questionResults.map((item, index) => <article className="athar-indicator-row" key={item.id}><div><small>مؤشر {String(index + 1).padStart(2, '0')} · {item.question_type === 'rating' ? 'تقييم رقمي' : item.question_type === 'choice' ? 'اختيار من متعدد' : 'إجابة نصية'}</small><h3>{item.prompt}</h3><span>{item.count.toLocaleString('ar-SA')} إجابة</span></div>{item.question_type === 'rating' ? <><div className="athar-rating-summary"><strong>{item.ratingsCount ? item.average.toFixed(1) : '—'}<small>{item.ratingMax === 10 ? ' / 10 متوسط التوصية' : ' / 5 متوسط التقييم'}</small></strong>{item.ratingMax === 10 && item.nps !== null && <small className="athar-nps-score">مؤشر التوصية NPS: {item.nps > 0 ? '+' : ''}{item.nps}</small>}</div><div className={'athar-rating-distribution ' + (item.ratingMax === 10 ? 'athar-nps-distribution' : '')} aria-label={'توزيع التقييمات من واحد إلى ' + item.ratingMax}>{item.ratingDistribution.map(answer => { const score = Number(answer.option); const colors = item.ratingMax === 10 ? (score <= 6 ? '#d97870' : score <= 8 ? '#d7bd72' : '#52b99a') : ({1:'#d97870',2:'#d99a68',3:'#d7bd72',4:'#91b99a',5:'#52b99a'}[score]); const labels = item.ratingMax === 10 ? (score <= 6 ? 'غير موصي' : score <= 8 ? 'محايد' : 'موصي') : ({1:'ضعيف',2:'مقبول',3:'جيد',4:'جيد جدًا',5:'ممتاز'}[score]); return <div className="athar-rating-result" key={answer.option}><div className="athar-rating-result-ring" style={{ '--rating-color': colors, '--rating-fill': answer.percentage + '%' }}><strong>{answer.option}</strong></div><b>{labels}</b><span>{answer.count.toLocaleString('ar-SA')} · {answer.percentage.toFixed(1)}٪</span></div> })}</div>{item.ratingMax === 10 ? <p className="athar-rating-scale-note">١–٦ غير موصين · ٧–٨ محايدون · ٩–١٠ موصون · مؤشر NPS = نسبة الموصين − نسبة غير الموصين</p> : <p className="athar-rating-scale-note">مقياس التقييم: ١ ضعيف · ٢ مقبول · ٣ جيد · ٤ جيد جدًا · ٥ ممتاز</p>}</> : item.question_type === 'choice' ? <div className="athar-choice-breakdown">{item.choices.map(choice => <div key={choice.option}><span>{choice.option}</span><b>{choice.count.toLocaleString('ar-SA')} · {choice.percentage.toFixed(1)}٪</b><i style={{ width: choice.percentage + '%' }} /></div>)}</div> : <div className="athar-text-responses">{item.textAnswers.length ? item.textAnswers.map((answer, answerIndex) => <p key={answerIndex}>“{answer}”</p>) : <small>لا توجد إجابات نصية بعد.</small>}</div>}</article>) : <><div className="athar-dimension-grid">{meta.dimensions.map((dimension, index) => <article className="athar-dimension-card" key={dimension}><span>مؤشر {String(index + 1).padStart(2, '0')}</span><h3>{dimension}</h3><strong>—</strong><small>بانتظار إعداد التقييمات وورود البيانات</small></article>)}</div><div className="athar-chart-empty">المؤشرات الأساسية جاهزة لهذا المجال. ستظهر نتائج القياس تلقائيًا هنا بعد إضافة الأسئلة واستقبال أول الاستجابات.</div></>}
       </section>
       <section className="athar-dashboard-section-head"><div><span className="eyebrow">VOICE OF BENEFICIARIES</span><h2>آراء وملاحظات المستفيدين</h2></div><span className="athar-panel-unit">الإجابات النصية الواردة في الاستبيانات</span></section>
       <section className="athar-panel athar-feedback-panel">
@@ -717,6 +721,7 @@ export function ImpactSurveyAdmin() {
   const [evaluationPairKey, setEvaluationPairKey] = useState('')
   const [questions, setQuestions] = useState([
     { prompt: 'كيف تقيّم جودة التجربة بشكل عام؟', type: 'rating', options: '', dimension: 'operational', required: true },
+    { prompt: 'إلى أي مدى توصي ببرامج نهج المقدّمة للمستفيدين؟', type: 'rating10', options: '', dimension: 'development', required: true },
     { prompt: 'ما أكثر جانب أعجبك؟', type: 'text', options: '', dimension: 'knowledge', required: false },
     { prompt: 'ما الذي تقترح تحسينه؟', type: 'text', options: '', dimension: 'development', required: false }
   ])
@@ -761,6 +766,7 @@ export function ImpactSurveyAdmin() {
     setEvaluationPairKey('')
     setQuestions([
       { prompt: 'كيف تقيّم جودة التجربة بشكل عام؟', type: 'rating', options: '', dimension: 'operational', required: true },
+      { prompt: 'إلى أي مدى توصي ببرامج نهج المقدّمة للمستفيدين؟', type: 'rating10', options: '', dimension: 'development', required: true },
       { prompt: 'ما أكثر جانب أعجبك؟', type: 'text', options: '', dimension: 'knowledge', required: false },
       { prompt: 'ما الذي تقترح تحسينه؟', type: 'text', options: '', dimension: 'development', required: false }
     ])
@@ -793,7 +799,7 @@ export function ImpactSurveyAdmin() {
     setQuestions((data || []).map(question => ({
       id: question.id,
       prompt: question.prompt || '',
-      type: question.question_type || 'rating',
+      type: question.question_type === 'rating' && Array.isArray(question.options) && question.options.includes(10) ? 'rating10' : question.question_type || 'rating',
       options: Array.isArray(question.options) ? question.options.join(', ') : '',
       dimension: question.dimension || 'operational',
       required: question.is_required !== false
@@ -822,8 +828,8 @@ export function ImpactSurveyAdmin() {
     const questionRows = questions.map((item, index) => ({
       survey_id: editingSurveyId || undefined,
       prompt: item.prompt.trim(),
-      question_type: item.type,
-      options: item.type === 'choice' ? item.options.split(',').map(value => value.trim()).filter(Boolean) : [],
+      question_type: item.type === 'rating10' ? 'rating' : item.type,
+      options: item.type === 'choice' ? item.options.split(',').map(value => value.trim()).filter(Boolean) : item.type === 'rating10' ? [10] : [],
       is_required: item.required,
       dimension: item.dimension,
       position: index + 1
@@ -942,7 +948,7 @@ export function ImpactSurveyAdmin() {
           {questions.map((question, index) => <div className="athar-question-editor" key={index}>
             <div className="athar-question-editor-title"><b>السؤال {index + 1}</b>{questions.length > 1 && <button type="button" onClick={() => setQuestions(current => current.filter((_, i) => i !== index))}>حذف</button>}</div>
             <input value={question.prompt} onChange={event => updateQuestion(index, 'prompt', event.target.value)} placeholder="اكتبي السؤال هنا" maxLength="500" required />
-            <div className="athar-question-editor-options"><select value={question.type} onChange={event => updateQuestion(index, 'type', event.target.value)}><option value="rating">تقييم من 1 إلى 5</option><option value="choice">اختيار من متعدد</option><option value="text">إجابة نصية</option></select><select value={question.dimension} onChange={event => updateQuestion(index, 'dimension', event.target.value)} aria-label="بُعد الاستدامة"><option value="institutional">المؤسسية</option><option value="operational">التشغيلية</option><option value="knowledge">المعرفية</option><option value="partnerships">الشراكات</option><option value="development">التطويرية</option></select><label className="athar-required-toggle"><input type="checkbox" checked={question.required} onChange={event => updateQuestion(index, 'required', event.target.checked)} /> إلزامي</label></div>
+            <div className="athar-question-editor-options"><select value={question.type} onChange={event => updateQuestion(index, 'type', event.target.value)}><option value="rating">تقييم من 1 إلى 5</option><option value="rating10">مقياس التوصية من 1 إلى 10</option><option value="choice">اختيار من متعدد</option><option value="text">إجابة نصية</option></select><select value={question.dimension} onChange={event => updateQuestion(index, 'dimension', event.target.value)} aria-label="بُعد الاستدامة"><option value="institutional">المؤسسية</option><option value="operational">التشغيلية</option><option value="knowledge">المعرفية</option><option value="partnerships">الشراكات</option><option value="development">التطويرية</option></select><label className="athar-required-toggle"><input type="checkbox" checked={question.required} onChange={event => updateQuestion(index, 'required', event.target.checked)} /> إلزامي</label></div>
             {question.type === 'choice' && <input value={question.options} onChange={event => updateQuestion(index, 'options', event.target.value)} placeholder="الخيارات مفصولة بفاصلة" required />}
           </div>)}
           <button className="impact-primary-btn athar-create-button" type="submit" disabled={saving}>{saving ? 'جارٍ الحفظ…' : editingSurveyId ? 'حفظ التعديلات' : 'حفظ الاستبيان كمسودة'}</button>
@@ -1024,7 +1030,7 @@ export function ImpactSurveyPublic({ token }) {
           <div className="athar-public-progress"><span>{survey.questions.length} {en?"questions":"أسئلة"}</span><span>{en?"Estimated time: 2 minutes":"الوقت المتوقع: دقيقتان"}</span></div>
           {survey.questions.map((question, index) => <section className="athar-public-question" key={question.id}>
             <label><b>{index + 1}. {(en && question.prompt_en) || question.prompt}</b>{question.is_required && <em>*</em>}</label>
-            {question.question_type === 'rating' && <div className="athar-rating-options athar-rating-circles" role="radiogroup" aria-label={question.prompt}>{[1,2,3,4,5].map(value => <button key={value} type="button" aria-pressed={Number(answers[question.id]) === value} className={Number(answers[question.id]) === value ? 'selected' : ''} onClick={() => setAnswers(current => ({ ...current, [question.id]: value }))}><span className="athar-rating-circle">{value}</span><small>{(en?{1:'Poor',2:'Fair',3:'Good',4:'Very good',5:'Excellent'}:{1:'ضعيف',2:'مقبول',3:'جيد',4:'جيد جدًا',5:'ممتاز'})[value]}</small></button>)}</div>}
+            {question.question_type === 'rating' && (() => { const scaleMax = Array.isArray(question.options) && question.options.includes(10) ? 10 : 5; return <><div className={'athar-rating-options athar-rating-circles ' + (scaleMax === 10 ? 'athar-nps-scale' : '')} role="radiogroup" aria-label={question.prompt}>{Array.from({ length: scaleMax }, (_, index) => index + 1).map(value => <button key={value} type="button" aria-pressed={Number(answers[question.id]) === value} className={Number(answers[question.id]) === value ? 'selected' : ''} onClick={() => setAnswers(current => ({ ...current, [question.id]: value }))}><span className="athar-rating-circle">{value}</span></button>)}</div>{scaleMax === 10 && <div className="athar-nps-endpoints"><span>{en ? 'Not at all likely to recommend' : 'لا أوصي بها إطلاقًا'}</span><span>{en ? 'Extremely likely to recommend' : 'أوصي بها بشدة'}</span></div>}{scaleMax === 5 && <small className="athar-rating-scale-note">{en ? '1 Poor · 2 Fair · 3 Good · 4 Very good · 5 Excellent' : '١ ضعيف · ٢ مقبول · ٣ جيد · ٤ جيد جدًا · ٥ ممتاز'}</small>}</> })()}
             {question.question_type === 'choice' && <div className="athar-choice-options">{(question.options || []).map(option => <label key={option}><input type="radio" name={question.id} checked={answers[question.id] === option} onChange={() => setAnswers(current => ({ ...current, [question.id]: option }))} />{option}</label>)}</div>}
             {question.question_type === 'text' && <textarea rows="3" maxLength="2000" value={answers[question.id] || ''} onChange={event => setAnswers(current => ({ ...current, [question.id]: event.target.value }))} placeholder={en?"Write your answer here…":"اكتبي إجابتك هنا…"} />}
           </section>)}
