@@ -830,7 +830,7 @@ function Admin() {
         ) : (
           <>
             <section className="card">
-              <h2>{en ? "Impact & Sustainability System" : "منظومة قياس الأثر والاستدامة"}</h2>
+              <h2>منظومة قياس الأثر والاستدامة</h2>
               <p>استعراض التقارير المحفوظة ومتابعة مراجعتها وأرشفتها.</p>
               <Link className="btn" to="/admin/impact">فتح سجل تقارير الأثر ←</Link>
             </section>
