@@ -172,6 +172,8 @@ function AtharCategoryCard({ item, count, replies }) {
 }
 
 export function ImpactHome() {
+  const { lang, setLang } = useLanguage()
+  const en = lang === 'en'
   const access = useImpactAccess()
   const data = useAtharSurveyData(access.allowed)
   if (!access.allowed) return <ImpactAccessNotice loading={access.loading} />
@@ -183,22 +185,22 @@ export function ImpactHome() {
   ]
   return (
     <main className="impact-page athar-dashboard">
-      <div className="impact-breadcrumb"><Link to="/">الرئيسية</Link><span>/</span><b>أثَر · منظومة قياس الأثر</b></div>
+      <div className="impact-breadcrumb"><Link to="/">{en ? "Home" : "الرئيسية"}</Link><span>/</span><b>{en ? "Athar · Impact Measurement" : "أثَر · منظومة قياس الأثر"}</b><button className="language-switch" type="button" onClick={()=>setLang(en?"ar":"en")}>{en?"العربية":"English"} ↔</button></div>
       <section className="athar-dashboard-hero">
-        <div><span className="eyebrow">NAHJ LEGAL · IMPACT & SUSTAINABILITY</span><h1>منظومة <em>أثَر</em></h1><p>منظومة موحّدة لقياس أثر نهج القانوني، بلوحات مستقلة لكل مجال؛ حتى تكون المؤشرات دقيقة ومرتبطة بطبيعة النشاط والفئة المستهدفة.</p><div className="athar-dashboard-actions"><Link className="impact-primary" to="/admin/impact/surveys">إدارة الاستبيانات <span>←</span></Link><Link className="impact-outline-btn" to="/impact/kpis">برنامج مؤشرات الأداء KPI <span>↗</span></Link><Link className="impact-outline-btn" to="/admin/impact">سجل التقارير <span>←</span></Link></div></div>
+        <div><span className="eyebrow">NAHJ LEGAL · IMPACT & SUSTAINABILITY</span><h1>{en ? <>The <em>Athar</em> System</> : <>منظومة <em>أثَر</em></>}</h1><p>{en ? "An integrated impact and sustainability system, with dedicated dashboards for each area and indicators tied to the activity and its audience." : "منظومة موحّدة لقياس أثر نهج القانوني، بلوحات مستقلة لكل مجال؛ حتى تكون المؤشرات دقيقة ومرتبطة بطبيعة النشاط والفئة المستهدفة."}</p><div className="athar-dashboard-actions"><Link className="impact-primary" to="/admin/impact/surveys">{en ? "Manage Surveys" : "إدارة الاستبيانات"} <span>←</span></Link><Link className="impact-outline-btn" to="/impact/kpis">{en ? "KPI Program" : "برنامج مؤشرات الأداء KPI"} <span>↗</span></Link><Link className="impact-outline-btn" to="/admin/impact">{en ? "Reports Archive" : "سجل التقارير"} <span>←</span></Link></div></div>
         <div className="athar-dashboard-mark"><span>أثَر</span><small>MEASURE · ANALYZE · IMPROVE</small><i>✧</i></div>
       </section>
       {data.error && <div className="impact-inline-notice" role="status">{data.error}</div>}
       <section className="athar-overview-strip">
-        <div><small>إجمالي الاستبيانات</small><strong>{data.loading ? '—' : data.surveys.length.toLocaleString('ar-SA')}</strong></div>
-        <div><small>الاستبيانات النشطة</small><strong>{data.loading ? '—' : data.surveys.filter(item => item.status === 'published').length.toLocaleString('ar-SA')}</strong></div>
-        <div><small>إجمالي الاستجابات</small><strong>{data.loading ? '—' : data.responses.length.toLocaleString('ar-SA')}</strong></div>
+        <div><small>{en ? "Total Surveys" : "إجمالي الاستبيانات"}</small><strong>{data.loading ? '—' : data.surveys.length.toLocaleString('ar-SA')}</strong></div>
+        <div><small>{en ? "Active Surveys" : "الاستبيانات النشطة"}</small><strong>{data.loading ? '—' : data.surveys.filter(item => item.status === 'published').length.toLocaleString('ar-SA')}</strong></div>
+        <div><small>{en ? "Total Responses" : "إجمالي الاستجابات"}</small><strong>{data.loading ? '—' : data.responses.length.toLocaleString('ar-SA')}</strong></div>
       </section>
-      <section className="athar-dashboard-section-head"><div><span className="eyebrow">DEDICATED INDICATOR DASHBOARDS</span><h2>لوحات المؤشرات حسب المجال</h2></div><span className="athar-data-note"><i /> لكل مجال مؤشرات وتحليلات مستقلة</span></section>
+      <section className="athar-dashboard-section-head"><div><span className="eyebrow">DEDICATED INDICATOR DASHBOARDS</span><h2>{en ? "Indicator Dashboards by Area" : "لوحات المؤشرات حسب المجال"}</h2></div><span className="athar-data-note"><i /> {en ? "Dedicated indicators and analytics for each area" : "لكل مجال مؤشرات وتحليلات مستقلة"}</span></section>
       <section className="athar-category-grid">
         {categories.map(item => <AtharCategoryCard key={item.id} item={item} count={data.surveys.filter(s => s.category === item.id).length} replies={data.responses.filter(r => data.surveys.some(s => s.id === r.survey_id && s.category === item.id)).length} />)}
       </section>
-      <section className="athar-next-step"><div><span className="eyebrow">BUILD YOUR MEASUREMENT</span><h2>كل استجابة تضيف قراءة أوضح للأثر</h2><p>أنشئي استبيانًا وحددي المجال، ثم شاركي الرابط مع الفئة المستهدفة. ستظهر نتائجه في لوحة المجال المناسبة.</p></div><Link className="impact-primary" to="/admin/impact/surveys">إنشاء استبيان جديد ←</Link></section>
+      <section className="athar-next-step"><div><span className="eyebrow">BUILD YOUR MEASUREMENT</span><h2>{en ? "Every response brings impact into focus" : "كل استجابة تضيف قراءة أوضح للأثر"}</h2><p>{en ? "Create a survey, choose its area, and share it with the target audience. Results appear in the matching dashboard." : "أنشئي استبيانًا وحددي المجال، ثم شاركي الرابط مع الفئة المستهدفة. ستظهر نتائجه في لوحة المجال المناسبة."}</p></div><Link className="impact-primary" to="/admin/impact/surveys">{en ? "Create a Survey ←" : "إنشاء استبيان جديد ←"}</Link></section>
     </main>
   )
 }
@@ -968,6 +970,8 @@ export function ImpactSurveyAdmin() {
 }
 
 export function ImpactSurveyPublic({ token }) {
+  const { lang, setLang } = useLanguage()
+  const en = lang === 'en'
   const [survey, setSurvey] = useState(null)
   const [answers, setAnswers] = useState({})
   const [loading, setLoading] = useState(true)
@@ -993,31 +997,31 @@ export function ImpactSurveyPublic({ token }) {
     event.preventDefault()
     if (!survey || submitting) return
     const missing = survey.questions.find(question => question.is_required && (answers[question.id] === undefined || answers[question.id] === ''))
-    if (missing) { setError('فضلاً أجيبي عن السؤال: ' + missing.prompt); return }
+    if (missing) { setError((en?'Please answer: ':'فضلاً أجيبي عن السؤال: ') + missing.prompt); return }
     setSubmitting(true); setError('')
     const { error: submitError } = await db.rpc('submit_impact_survey', { p_token: token, p_answers: answers })
-    if (submitError) setError('تعذر إرسال التقييم. قد يكون الرابط أُغلق للتو؛ حدّثي الصفحة وحاولي مرة أخرى.')
+    if (submitError) setError(en?'Unable to submit. The survey may have just closed; refresh and try again.':'تعذر إرسال التقييم. قد يكون الرابط أُغلق للتو؛ حدّثي الصفحة وحاولي مرة أخرى.')
     else setSubmitted(true)
     setSubmitting(false)
   }
 
   return (
     <main className="impact-page athar-public-survey">
-      <div className="athar-public-brand"><span>أثَــر</span><small>NAHJ LEGAL · FEEDBACK PORTAL</small></div>
-      {loading ? <section className="athar-public-card center"><div className="athar-loading-mark">✧</div><h1>جارٍ تجهيز نموذج التقييم</h1><p>لحظات ونكون جاهزين.</p></section> :
-        submitted ? <section className="athar-public-card center"><div className="athar-success-mark">✓</div><span className="eyebrow">RESPONSE RECEIVED</span><h1>شكرًا لمشاركتك</h1><p>وصل تقييمك بنجاح، ويساعدنا رأيك على تطوير التجربة وتحسين أثرها.</p></section> :
+      <div className="athar-public-brand"><span>أثَــر</span><small>NAHJ LEGAL · FEEDBACK PORTAL</small><button type="button" className="language-switch" onClick={()=>setLang(en?"ar":"en")}>{en?"العربية":"English"} ↔</button></div>
+      {loading ? <section className="athar-public-card center"><div className="athar-loading-mark">✧</div><h1>{en?"Preparing your survey":"جارٍ تجهيز نموذج التقييم"}</h1><p>{en?"Just a moment.":"لحظات ونكون جاهزين."}</p></section> :
+        submitted ? <section className="athar-public-card center"><div className="athar-success-mark">✓</div><span className="eyebrow">RESPONSE RECEIVED</span><h1>{en?"Thank you for participating":"شكرًا لمشاركتك"}</h1><p>{en?"Your response has been received and will help us improve the experience and its impact.":"وصل تقييمك بنجاح، ويساعدنا رأيك على تطوير التجربة وتحسين أثرها."}</p></section> :
         survey ? <form className="athar-public-card" onSubmit={submit}>
-          <span className="eyebrow">{categoryLabels[survey.category] || 'تقييم أثَر'}</span><h1>{survey.title}</h1>
-          <p className="athar-public-description">{survey.description || 'نقدّر وقتك ومشاركتك. تساعدنا إجاباتك على تحسين التجربة.'}</p>
-          <div className="athar-public-progress"><span>{survey.questions.length} أسئلة</span><span>الوقت المتوقع: دقيقتان</span></div>
+          <span className="eyebrow">{en ? ({meetings:'Events & Activities',teams:'Teams & Members',partners:'Partners',general:'General Review'})[survey.category] : (categoryLabels[survey.category] || 'تقييم أثَر')}</span><h1>{survey.title}</h1>
+          <p className="athar-public-description">{(en && survey.description_en) || survey.description || (en?'Thank you for your time. Your answers help us improve.':'نقدّر وقتك ومشاركتك. تساعدنا إجاباتك على تحسين التجربة.')}</p>
+          <div className="athar-public-progress"><span>{survey.questions.length} {en?"questions":"أسئلة"}</span><span>{en?"Estimated time: 2 minutes":"الوقت المتوقع: دقيقتان"}</span></div>
           {survey.questions.map((question, index) => <section className="athar-public-question" key={question.id}>
-            <label><b>{index + 1}. {question.prompt}</b>{question.is_required && <em>*</em>}</label>
-            {question.question_type === 'rating' && <div className="athar-rating-options" role="radiogroup" aria-label={question.prompt}>{[1,2,3,4,5].map(value => <button key={value} type="button" className={Number(answers[question.id]) === value ? 'selected' : ''} onClick={() => setAnswers(current => ({ ...current, [question.id]: value }))}>{value}<small>{({1:'ضعيف',2:'مقبول',3:'جيد',4:'جيد جدًا',5:'ممتاز'})[value]}</small></button>)}</div>}
+            <label><b>{index + 1}. {(en && question.prompt_en) || question.prompt}</b>{question.is_required && <em>*</em>}</label>
+            {question.question_type === 'rating' && <div className="athar-rating-options" role="radiogroup" aria-label={question.prompt}>{[1,2,3,4,5].map(value => <button key={value} type="button" className={Number(answers[question.id]) === value ? 'selected' : ''} onClick={() => setAnswers(current => ({ ...current, [question.id]: value }))}>{value}<small>{(en?{1:'Poor',2:'Fair',3:'Good',4:'Very good',5:'Excellent'}:{1:'ضعيف',2:'مقبول',3:'جيد',4:'جيد جدًا',5:'ممتاز'})[value]}</small></button>)}</div>}
             {question.question_type === 'choice' && <div className="athar-choice-options">{(question.options || []).map(option => <label key={option}><input type="radio" name={question.id} checked={answers[question.id] === option} onChange={() => setAnswers(current => ({ ...current, [question.id]: option }))} />{option}</label>)}</div>}
-            {question.question_type === 'text' && <textarea rows="3" maxLength="2000" value={answers[question.id] || ''} onChange={event => setAnswers(current => ({ ...current, [question.id]: event.target.value }))} placeholder="اكتبي إجابتك هنا…" />}
+            {question.question_type === 'text' && <textarea rows="3" maxLength="2000" value={answers[question.id] || ''} onChange={event => setAnswers(current => ({ ...current, [question.id]: event.target.value }))} placeholder={en?"Write your answer here…":"اكتبي إجابتك هنا…"} />}
           </section>)}
           {error && <div className="impact-error" role="alert">{error}</div>}
-          <button className="impact-primary-btn athar-submit-response" type="submit" disabled={submitting}>{submitting ? 'جارٍ إرسال التقييم…' : 'إرسال التقييم'}</button>
+          <button className="impact-primary-btn athar-submit-response" type="submit" disabled={submitting}>{submitting ? '(en?'Submitting…':'جارٍ إرسال التقييم…') : (en?'Submit Review':'إرسال التقييم')}</button>
           <small className="athar-privacy-note">إجاباتك تُستخدم لتحسين جودة المبادرات وقياس أثرها. لا تتضمن هذه الصفحة وصولًا إلى بيانات المنظومة الداخلية.</small>
         </form> :
         <section className="athar-public-card center"><div className="athar-loading-mark">!</div><h1>نموذج التقييم غير متاح</h1><p>{error || 'تحققي من الرابط أو تواصلي مع فريق نهج.'}</p></section>}
