@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { db } from './lib'
+import { useLanguage, tr } from './i18n'
 
 function useImpactAccess() {
   const [access, setAccess] = useState({ loading: true, allowed: false })
@@ -131,7 +132,7 @@ function useAtharSurveyData(enabled) {
     async function load() {
       setData(current => ({ ...current, loading: true, error: '' }))
       const [surveyResult, responseResult, questionResult] = await Promise.all([
-        db.from('impact_surveys').select('id,title,status,category,public_token,attendees_count,created_at').order('created_at', { ascending: false }).limit(250),
+        db.from('impact_surveys').select('id,title,status,category,public_token,attendees_count,evaluation_phase,evaluation_pair_key,created_at').order('created_at', { ascending: false }).limit(250),
         db.from('impact_survey_responses').select('id,survey_id,answers,submitted_at').order('submitted_at', { ascending: false }).limit(2000),
         db.from('impact_survey_questions').select('id,survey_id,question_type,dimension,prompt,options')
       ])
@@ -184,7 +185,7 @@ export function ImpactHome() {
     <main className="impact-page athar-dashboard">
       <div className="impact-breadcrumb"><Link to="/">الرئيسية</Link><span>/</span><b>أثَر · منظومة قياس الأثر</b></div>
       <section className="athar-dashboard-hero">
-        <div><span className="eyebrow">NAHJ LEGAL · IMPACT & SUSTAINABILITY</span><h1>منظومة <em>أثَر</em></h1><p>منظومة موحّدة لقياس أثر نهج القانوني، بلوحات مستقلة لكل مجال؛ حتى تكون المؤشرات دقيقة ومرتبطة بطبيعة النشاط والفئة المستهدفة.</p><div className="athar-dashboard-actions"><Link className="impact-primary" to="/admin/impact/surveys">إدارة الاستبيانات <span>←</span></Link><Link className="impact-outline-btn" to="/admin/impact">سجل التقارير <span>←</span></Link></div></div>
+        <div><span className="eyebrow">NAHJ LEGAL · IMPACT & SUSTAINABILITY</span><h1>منظومة <em>أثَر</em></h1><p>منظومة موحّدة لقياس أثر نهج القانوني، بلوحات مستقلة لكل مجال؛ حتى تكون المؤشرات دقيقة ومرتبطة بطبيعة النشاط والفئة المستهدفة.</p><div className="athar-dashboard-actions"><Link className="impact-primary" to="/admin/impact/surveys">إدارة الاستبيانات <span>←</span></Link><Link className="impact-outline-btn" to="/impact/kpis">برنامج مؤشرات الأداء KPI <span>↗</span></Link><Link className="impact-outline-btn" to="/admin/impact">سجل التقارير <span>←</span></Link></div></div>
         <div className="athar-dashboard-mark"><span>أثَر</span><small>MEASURE · ANALYZE · IMPROVE</small><i>✧</i></div>
       </section>
       {data.error && <div className="impact-inline-notice" role="status">{data.error}</div>}
@@ -235,6 +236,8 @@ function AtharDashboardReport({ category, meta }) {
       <section><h2>الملخص التنفيذي</h2><p>{report.executive_summary || 'غير متوفر'}</p></section>
       <section><h2>المؤشرات وقراءة النتائج</h2>{report.indicators?.length ? report.indicators.map((item,index)=><div className="athar-print-indicator" key={index}><b>{item.name}</b><strong>{item.value ?? 'غير متوفر'}</strong><p>{item.interpretation}</p><small>الدليل: {item.evidence || 'غير متوفر'}</small></div>) : <p>لا توجد مؤشرات كافية.</p>}</section>
       <section className="athar-print-columns"><div><h2>نقاط القوة المدعومة</h2><ul>{(report.strengths || []).map((x,i)=><li key={i}>{x}</li>)}</ul></div><div><h2>الفجوات والبيانات الناقصة</h2><ul>{(report.gaps || []).map((x,i)=><li key={i}>{x}</li>)}</ul></div></section>
+      <section><h2>نقاط القوة المدعومة بالمؤشرات</h2>{report.strengths?.length ? <ul>{report.strengths.map((x,i)=><li key={i}>{x}</li>)}</ul> : <p>لم تُرصد نقاط قوة يمكن إثباتها من البيانات المتاحة حاليًا.</p>}</section>
+      <section><h2>خطة التطوير والتحسين</h2>{report.action_plan?.length ? report.action_plan.map((item,index)=><div className="athar-print-indicator" key={index}><b>{item.step}</b><p>المسؤول: {item.owner || 'يُحدد من الإدارة'} · المدة: {item.timeframe || 'تُحدد لاحقًا'}</p><small>مقياس النجاح: {item.success_measure || 'يُحدد بعد اعتماد المؤشر'} · الدليل: {item.evidence || 'مرتبط بالمؤشر المذكور'}</small></div>) : <p>تُعد خطة التطوير بعد اعتماد مسؤول ومدة ومقياس نجاح لكل إجراء.</p>}</section>
       <section><h2>التوصيات التحسينية</h2>{report.recommendations?.length ? report.recommendations.map((item,index)=><div className="athar-print-indicator" key={index}><b>{item.action}</b><p>{item.rationale}</p><small>الأولوية: {item.priority || 'غير محددة'}</small></div>) : <p>لا توجد توصيات يمكن إسنادها إلى المؤشرات المتاحة.</p>}</section>
       <section><h2>جودة البيانات وحدود التقرير</h2><p>{report.data_quality || 'غير محدد'}</p><ul>{(report.limitations || []).map((x,i)=><li key={i}>{x}</li>)}</ul></section>
       <section><h2>متابعة التحسين</h2><ul>{(report.follow_up || []).map((x,i)=><li key={i}>{x}</li>)}</ul></section>
@@ -673,6 +676,8 @@ export function ImpactSurveyAdmin() {
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState('meetings')
   const [attendeesCount, setAttendeesCount] = useState('')
+  const [evaluationPhase, setEvaluationPhase] = useState('single')
+  const [evaluationPairKey, setEvaluationPairKey] = useState('')
   const [questions, setQuestions] = useState([
     { prompt: 'كيف تقيّم جودة التجربة بشكل عام؟', type: 'rating', options: '', dimension: 'operational', required: true },
     { prompt: 'ما أكثر جانب أعجبك؟', type: 'text', options: '', dimension: 'knowledge', required: false },
@@ -693,7 +698,7 @@ export function ImpactSurveyAdmin() {
 
   async function loadSurveys() {
     const [surveyResult, responseResult] = await Promise.all([
-      db.from('impact_surveys').select('id,title,description,category,status,public_token,attendees_count,created_at').order('created_at', { ascending: false }).limit(200),
+      db.from('impact_surveys').select('id,title,description,category,status,public_token,attendees_count,evaluation_phase,evaluation_pair_key,created_at').order('created_at', { ascending: false }).limit(200),
       db.from('impact_survey_responses').select('id,survey_id,submitted_at').order('submitted_at', { ascending: false }).limit(3000)
     ])
     if (surveyResult.error || responseResult.error) {
@@ -715,6 +720,8 @@ export function ImpactSurveyAdmin() {
     setDescription('')
     setCategory('meetings')
     setAttendeesCount('')
+    setEvaluationPhase('single')
+    setEvaluationPairKey('')
     setQuestions([
       { prompt: 'كيف تقيّم جودة التجربة بشكل عام؟', type: 'rating', options: '', dimension: 'operational', required: true },
       { prompt: 'ما أكثر جانب أعجبك؟', type: 'text', options: '', dimension: 'knowledge', required: false },
@@ -744,6 +751,8 @@ export function ImpactSurveyAdmin() {
     setDescription(survey.description || '')
     setCategory(survey.category || 'meetings')
     setAttendeesCount(survey.attendees_count == null ? '' : String(survey.attendees_count))
+    setEvaluationPhase(survey.evaluation_phase || 'single')
+    setEvaluationPairKey(survey.evaluation_pair_key || '')
     setQuestions((data || []).map(question => ({
       id: question.id,
       prompt: question.prompt || '',
@@ -766,12 +775,13 @@ export function ImpactSurveyAdmin() {
     if (questions.some(item => item.type === 'choice' && !item.options.split(',').map(v => v.trim()).filter(Boolean).length)) {
       setError('أضيفي خيارات أسئلة الاختيار من متعدد.'); return
     }
+    if (evaluationPhase !== 'single' && !evaluationPairKey.trim()) { setError('أدخلي رمزًا موحدًا لربط التقييم القبلي والبعدي.'); return }
     if (category === 'meetings' && (attendeesCount === '' || !Number.isSafeInteger(Number(attendeesCount)) || Number(attendeesCount) < 0)) {
       setError('أدخلي عدد الحضور الفعلي رقمًا صحيحًا، ويمكن أن يكون صفرًا.'); return
     }
     setSaving(true); setError(''); setNotice('')
 
-    const surveyFields = { title: title.trim(), description: description.trim(), category, attendees_count: category === 'meetings' ? Number(attendeesCount) : null }
+    const surveyFields = { title: title.trim(), description: description.trim(), category, attendees_count: category === 'meetings' ? Number(attendeesCount) : null, evaluation_phase: evaluationPhase, evaluation_pair_key: evaluationPhase === 'single' ? null : evaluationPairKey.trim() }
     const questionRows = questions.map((item, index) => ({
       survey_id: editingSurveyId || undefined,
       prompt: item.prompt.trim(),
@@ -887,6 +897,8 @@ export function ImpactSurveyAdmin() {
           <div className="athar-panel-heading"><div><span className="eyebrow">{editingSurveyId ? 'EDIT SURVEY' : 'CREATE A FORM'}</span><h2>{editingSurveyId ? 'تعديل الاستبيان' : 'إنشاء استبيان جديد'}</h2></div><span className="athar-step-number">01</span></div>
           <label>عنوان الاستبيان<input value={title} onChange={event => setTitle(event.target.value)} maxLength="180" placeholder="مثال: تقييم لقاء التطوير القانوني" required /></label>
           <label>وصف مختصر<textarea value={description} onChange={event => setDescription(event.target.value)} rows="2" placeholder="وضّحي للمشارك الغرض من التقييم…" /></label>
+          <label>نوع القياس<select value={evaluationPhase} onChange={event => setEvaluationPhase(event.target.value)}><option value="single">تقييم واحد</option><option value="pre">تقييم قبلي</option><option value="post">تقييم بعدي</option></select><small className="athar-form-hint">للمقارنة القبلية والبعدية، استخدمي رمز الربط نفسه في النموذجين، وحافظي على تطابق الأسئلة ومقياس التقييم.</small></label>
+          {evaluationPhase !== 'single' && <label>رمز ربط القياس القبلي والبعدي<input value={evaluationPairKey} onChange={event => setEvaluationPairKey(event.target.value)} maxLength="80" placeholder="مثال: workshop-leadership-2026" required /></label>}
           <label>مجال التقييم<select value={category} onChange={event => setCategory(event.target.value)}><option value="meetings">اللقاءات والفعاليات</option><option value="partners">الشراكات</option><option value="teams">الفرق والأعضاء</option><option value="general">تقييم عام</option></select></label>
           {category === 'meetings' && <label>عدد الحضور الفعلي في اللقاء<input type="number" min="0" step="1" inputMode="numeric" value={attendeesCount} onChange={event => setAttendeesCount(event.target.value)} placeholder="مثال: 800" required /><small className="athar-form-hint">أدخلي إجمالي الحضور من سجلات اللقاء، وليس عدد من أجابوا الاستبيان.</small></label>}
           <div className="athar-question-builder-head"><h3>أسئلة الاستبيان</h3><button type="button" className="impact-outline-btn" onClick={() => setQuestions(current => [...current, { prompt: '', type: 'rating', options: '', dimension: 'operational', required: true }])}>+ إضافة سؤال</button></div>
@@ -909,6 +921,7 @@ export function ImpactSurveyAdmin() {
             return <article className="athar-survey-row" key={survey.id}>
               <div className="athar-survey-row-top"><span className={'athar-survey-status ' + survey.status}>{statusLabel}</span><small>{categoryLabels[survey.category] || 'عام'}</small></div>
               <h3>{survey.title}</h3><p>{survey.description || 'لا يوجد وصف مضاف.'}</p>
+              {survey.evaluation_phase && survey.evaluation_phase !== 'single' && <small className="athar-survey-status">{survey.evaluation_phase === 'pre' ? 'تقييم قبلي' : 'تقييم بعدي'} · رمز الربط: {survey.evaluation_pair_key || 'غير محدد'}</small>}
               <div className="athar-survey-row-meta"><b>{responseCount.toLocaleString('ar-SA')} مستجيب</b><small>{survey.attendees_count == null ? 'الحضور غير مسجل' : Number(survey.attendees_count).toLocaleString('ar-SA') + ' حضور فعلي'}</small></div>
               {survey.category === 'meetings' && <div className="athar-survey-row-actions"><label>عدد الحضور الفعلي<input type="number" min="0" step="1" inputMode="numeric" value={attendanceDrafts[survey.id] ?? (survey.attendees_count == null ? '' : String(survey.attendees_count))} onChange={event => setAttendanceDrafts(current => ({ ...current, [survey.id]: event.target.value }))} placeholder="أدخلي عدد الحضور" /></label><button className="impact-primary-btn" type="button" disabled={busyId === survey.id} onClick={() => saveAttendance(survey)}>{busyId === survey.id ? 'جارٍ الحفظ…' : 'حفظ عدد الحضور'}</button></div>}
               {survey.attendees_count != null && <small className="athar-form-hint">نسبة الاستجابة: {survey.attendees_count > 0 ? (responseCount / survey.attendees_count * 100).toFixed(1) + '٪' : '—'} · محسوبة من الحضور الفعلي</small>}
@@ -972,7 +985,7 @@ export function ImpactSurveyPublic({ token }) {
           <div className="athar-public-progress"><span>{survey.questions.length} أسئلة</span><span>الوقت المتوقع: دقيقتان</span></div>
           {survey.questions.map((question, index) => <section className="athar-public-question" key={question.id}>
             <label><b>{index + 1}. {question.prompt}</b>{question.is_required && <em>*</em>}</label>
-            {question.question_type === 'rating' && <div className="athar-rating-options" role="radiogroup" aria-label={question.prompt}>{[1,2,3,4,5].map(value => <button key={value} type="button" className={Number(answers[question.id]) === value ? 'selected' : ''} onClick={() => setAnswers(current => ({ ...current, [question.id]: value }))}>{value}<small>{value === 1 ? 'ضعيف' : value === 5 ? 'ممتاز' : ''}</small></button>)}</div>}
+            {question.question_type === 'rating' && <div className="athar-rating-options" role="radiogroup" aria-label={question.prompt}>{[1,2,3,4,5].map(value => <button key={value} type="button" className={Number(answers[question.id]) === value ? 'selected' : ''} onClick={() => setAnswers(current => ({ ...current, [question.id]: value }))}>{value}<small>{({1:'ضعيف',2:'مقبول',3:'جيد',4:'جيد جدًا',5:'ممتاز'})[value]}</small></button>)}</div>}
             {question.question_type === 'choice' && <div className="athar-choice-options">{(question.options || []).map(option => <label key={option}><input type="radio" name={question.id} checked={answers[question.id] === option} onChange={() => setAnswers(current => ({ ...current, [question.id]: option }))} />{option}</label>)}</div>}
             {question.question_type === 'text' && <textarea rows="3" maxLength="2000" value={answers[question.id] || ''} onChange={event => setAnswers(current => ({ ...current, [question.id]: event.target.value }))} placeholder="اكتبي إجابتك هنا…" />}
           </section>)}
