@@ -23,11 +23,13 @@ function Header() {
           <small>{en ? 'From Knowledge to Impact' : 'من المعرفة إلى الأثر'}</small>
         </span>
       </Link>
+      <button type="button" className="language-switch language-switch-header" aria-label={en ? "Switch language to Arabic" : "Switch language to English"} onClick={() => setLang(en ? "ar" : "en")}>
+        <span className="language-switch-icon">文</span><span>{en ? "العربية" : "English"}</span><span className="language-switch-arrow">↔</span>
+      </button>
       <nav>
         <Link to="/">{en ? "Home" : "الرئيسية"}</Link>
         <Link to="/competitions">{en ? "Competitions" : "المسابقات"}</Link>
         <Link to="/assistant">{en ? "Nahj AI" : "مساعد نهج الذكي"}</Link>
-        <button type="button" className="language-switch" onClick={() => setLang(en ? "ar" : "en")}>{en ? "العربية" : "English"} ↔</button>
       </nav>
     </header>
   )
@@ -75,45 +77,61 @@ function Home() {
   const en = lang === 'en'
   return (
     <Shell>
-      <main className="home-v2">
-        <section className="home-hero">
-          <div className="home-hero-copy">
-            <span className="eyebrow">NAHJ LEGAL · KNOWLEDGE TO IMPACT</span>
-            <h1>{en ? "Legal Knowledge" : "من المعرفة القانونية"}<br /><em>{en ? "Into Measurable Impact." : "إلى أثرٍ يُصنع."}</em></h1>
-            <p>{en ? "Nahj Legal is a space for competition and learning, and a system for measuring impact, sustainability, and continuous improvement." : "منصة نهج القانوني؛ مساحة للمنافسة والتعلّم، ومنظومة لقياس الأثر والاستدامة وتطوير جودة العمل."}</p>
-            <div className="home-actions">
-              <a className="btn" href="#nahj-gateways">{en ? "Explore Nahj Portals ↓" : "استكشف بوابات نهج ↓"}</a>
-              <Link className="impact-outline-btn" to="/assistant">{en ? "Open Nahj AI ←" : "افتح مساعد نهج الذكي ←"}</Link>
+      <main className="home-v3">
+        <section className="nahj-stage">
+          <div className="nahj-stage-glow" aria-hidden="true" />
+          <div className="nahj-stage-copy">
+            <div className="nahj-overline"><span /> NAHJ LEGAL <i> / </i> {en ? "KNOWLEDGE · PRACTICE · IMPACT" : "المعرفة · الممارسة · الأثر"}</div>
+            <p className="nahj-kicker">{en ? "A NEW PERSPECTIVE ON LEGAL WORK" : "رؤية مختلفة للعمل القانوني"}</p>
+            <h1>{en ? <>Where legal knowledge<br /><em>becomes real impact.</em></> : <>حين تتحوّل المعرفة<br /><em>إلى أثرٍ يُرى.</em></>}</h1>
+            <p className="nahj-stage-description">{en ? "A connected digital experience for legal competitions, impact measurement, and smarter development decisions." : "تجربة رقمية تجمع المنافسات القانونية وقياس الأثر وصناعة قرارات تطوير أكثر ذكاءً."}</p>
+            <div className="nahj-stage-actions">
+              <a className="nahj-primary-action" href="#nahj-gateways">{en ? "Explore the platform" : "اكتشف المنصة"} <span>↘</span></a>
+              <Link className="nahj-secondary-action" to="/assistant">{en ? "Meet Nahj AI" : "تعرّف على مساعد نهج"} <span>↗</span></Link>
             </div>
+            <div className="nahj-stage-foot"><span>{en ? "BUILT FOR KNOWLEDGE THAT MOVES FORWARD" : "معرفةٌ تقود إلى التقدّم"}</span><span>01 — 03</span></div>
           </div>
-          <div className="home-hero-art" aria-hidden="true">
-            <div className="hero-ring ring-a" /><div className="hero-ring ring-b" />
-            <img className="hero-emblem hero-logo" src={`${import.meta.env.BASE_URL}nahj-logo.png?v=20261127`} alt="شعار نهج القانوني" /><span className="hero-art-caption">NAHJ · 2026</span>
+          <div className="nahj-stage-visual" aria-label={en ? "Nahj Legal identity" : "هوية نهج القانوني"}>
+            <div className="nahj-orbit nahj-orbit-one" /><div className="nahj-orbit nahj-orbit-two" /><div className="nahj-orbit nahj-orbit-three" />
+            <div className="nahj-visual-glass"><div className="nahj-visual-top"><span>NAHJ</span><span>EST. 2026</span></div><img src={`${import.meta.env.BASE_URL}nahj-logo.png?v=20261127`} alt="شعار نهج القانوني" /><div className="nahj-visual-bottom">{en ? "KNOWLEDGE TO IMPACT" : "من المعرفة إلى الأثر"}</div></div>
+            <div className="nahj-float-tag nahj-tag-top"><span>✧</span>{en ? "LEGAL INSIGHT" : "رؤية قانونية"}</div>
+            <div className="nahj-float-tag nahj-tag-bottom"><span>↗</span>{en ? "MEASURABLE IMPACT" : "أثر قابل للقياس"}</div>
           </div>
-        </section>
-        <section className="home-section-head" id="nahj-gateways">
-          <div><span className="eyebrow">EXPLORE NAHJ</span><h2>{en ? "Nahj Portals" : "بوابات نهج"}</h2></div>
-          <p>{en ? "Choose the portal that matches your goal and start exploring." : "اختر المسار الذي يناسب هدفك وابدأ تجربتك."}</p>
-        </section>
-        <section className="gateway-grid">
-          <article className="gateway-card gateway-competition">
-            <div className="gateway-top"><span>01 / COMPETITIONS</span><b>⚖</b></div>
-            <h3>{en ? "Competitions Portal" : "بوابة المسابقات"}</h3>
-            <p>{en ? "Interactive legal experiences that test knowledge, analysis, reasoning, and advocacy skills." : "تجارب قانونية تفاعلية تختبر المعرفة والتحليل والاستدلال وصياغة المرافعة."}</p>
-            <Link className="gateway-enter" to="/competitions">{en ? "Enter Competitions Portal" : "الدخول إلى بوابة المسابقات"} <span>←</span></Link>
-          </article>
-          <article className="gateway-card gateway-impact">
-            <div className="gateway-top"><span>02 / IMPACT & SUSTAINABILITY</span><b>✧</b></div>
-            <h3>{en ? "Impact & Sustainability System" : "منظومة قياس الأثر والاستدامة"}</h3>
-            <p>{en ? "An intelligent system to assess events, partnerships, and teams—and turn data into practical improvement." : "منظومة ذكية لتحليل جودة اللقاءات والشراكات وأداء الفرق، وتحويل البيانات إلى فرص تطوير وقرارات أوضح."}</p>
-            <div className="gateway-pills"><span>{en ? "Event Reviews" : "تقييم اللقاءات"}</span><span>{en ? "Partner Reviews" : "تقييم الشركاء"}</span><span>{en ? "Team Reviews" : "تقييم الفرق"}</span></div>
-            <Link className="gateway-enter" to="/impact">{en ? "Explore the System" : "استكشف المنظومة"} <span>←</span></Link>
-          </article>
         </section>
 
-        <section className="home-bottom-note">
-          <div><span className="eyebrow">A BETTER WAY TO MEASURE</span><h2>{en ? "Beyond What Was Delivered;" : "لا نكتفي بما أُنجز؛"}<br /><em>{en ? "We Measure the Impact Achieved." : "نسأل عن الأثر الذي تحقق."}</em></h2></div>
-          <p>{en ? "Nahj brings together knowledge, experience, and analysis for continuous improvement and clearer impact." : "نهج يجمع بين المعرفة، والتجربة، والتحليل؛ ليجعل التطوير مستمرًا والأثر أكثر وضوحًا."}</p>
+        <section className="nahj-intro-row" id="nahj-gateways">
+          <div><span className="eyebrow">{en ? "THE NAHJ ECOSYSTEM" : "منظومة نهج"}</span><h2>{en ? <>One platform.<br /><em>Three paths forward.</em></> : <>منصة واحدة،<br /><em>وثلاث بوابات للتميّز.</em></>}</h2></div>
+          <p>{en ? "Move from learning to practice, and from collecting feedback to understanding the impact." : "انتقل من التعلّم إلى التطبيق، ومن جمع التقييمات إلى فهم الأثر وصناعة التحسين."}</p>
+        </section>
+
+        <section className="nahj-portal-grid">
+          <Link className="nahj-portal-card nahj-portal-competition" to="/competitions">
+            <div className="nahj-portal-meta"><span>01 / COMPETE</span><b>⚖</b></div>
+            <div className="nahj-portal-number">01</div>
+            <h3>{en ? "Legal Competitions" : "المنافسات القانونية"}</h3>
+            <p>{en ? "Challenge your knowledge, sharpen your analysis, and put legal reasoning into practice." : "اختبر معرفتك، وطوّر تحليلك، وحوّل القواعد القانونية إلى ممارسة وتطبيق."}</p>
+            <span className="nahj-portal-link">{en ? "Enter competitions" : "استكشف المسابقات"} <i>↗</i></span>
+          </Link>
+          <Link className="nahj-portal-card nahj-portal-impact" to="/impact">
+            <div className="nahj-portal-meta"><span>02 / MEASURE</span><b>✧</b></div>
+            <div className="nahj-portal-number">02</div>
+            <h3>{en ? "Impact & Sustainability" : "قياس الأثر والاستدامة"}</h3>
+            <p>{en ? "Turn surveys and performance data into clear indicators, evidence, and improvement opportunities." : "حوّل بيانات الاستبيانات والأداء إلى مؤشرات واضحة وأدلة وفرص تطوير قابلة للتنفيذ."}</p>
+            <span className="nahj-portal-link">{en ? "Explore impact system" : "استكشف منظومة الأثر"} <i>↗</i></span>
+          </Link>
+          <Link className="nahj-portal-card nahj-portal-evaluation" to="/impact">
+            <div className="nahj-portal-meta"><span>03 / DEVELOP</span><b>⌁</b></div>
+            <div className="nahj-portal-number">03</div>
+            <h3>{en ? "Evaluation & Development" : "التقييم والتطوير"}</h3>
+            <p>{en ? "Review events, partnerships, and teams through structured feedback and actionable insights." : "قيّم اللقاءات والشراكات والفرق عبر تغذية راجعة منظمة ورؤى تساعد على التطوير."}</p>
+            <span className="nahj-portal-link">{en ? "Open evaluation portal" : "الدخول إلى بوابة التقييم"} <i>↗</i></span>
+          </Link>
+        </section>
+
+        <section className="nahj-manifesto">
+          <span className="nahj-manifesto-mark">“</span>
+          <div><span className="eyebrow">{en ? "THE NAHJ APPROACH" : "نهجنا"}</span><h2>{en ? <>Not just what we do.<br /><em>What difference it makes.</em></> : <>لا نقيس ما أُنجز فقط،<br /><em>بل ما صنعه الإنجاز من أثر.</em></>}</h2></div>
+          <p>{en ? "Knowledge gains value when it is applied, measured, and continuously improved." : "تكتمل قيمة المعرفة حين تُطبّق، ويُقاس أثرها، ويستمر تطويرها."}</p>
         </section>
       </main>
     </Shell>
