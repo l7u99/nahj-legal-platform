@@ -913,3 +913,15 @@
 .athar-feedback-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .athar-feedback-quote{margin:0;min-width:0;padding:14px 16px;border:1px solid rgba(216,189,131,.15);border-radius:4px 14px 4px 14px;background:rgba(7,20,29,.3);color:#d5dee2;font-size:12px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:650px){.athar-feedback-panel{padding:15px}.athar-feedback-list{grid-template-columns:minmax(0,1fr)}.athar-feedback-heading{flex-direction:column;gap:4px}.athar-feedback-heading h3{font-size:13px}}
+
+
+/* 1–10 recommendation scale for meeting surveys */
+.athar-rating-options.athar-nps-scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.athar-rating-options.athar-nps-scale button{min-width:0;min-height:48px;padding:5px 2px;border-radius:50%;aspect-ratio:1;display:grid;place-items:center}
+.athar-rating-options.athar-nps-scale .athar-rating-circle{font-size:14px;line-height:1}
+.athar-nps-endpoints{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:#aebdc5;font-size:10px;line-height:1.7}
+.athar-nps-endpoints span:last-child{text-align:left;color:#8ed8b5}
+.athar-nps-distribution{grid-template-columns:repeat(5,minmax(0,1fr))}
+.athar-nps-score{display:inline-flex;margin-inline-start:16px;padding:5px 10px;border:1px solid rgba(82,185,154,.28);border-radius:20px;color:#8ed8b5;font-size:11px}
+@media(max-width:650px){.athar-rating-options.athar-nps-scale{gap:4px}.athar-rating-options.athar-nps-scale button{min-height:0;padding:3px}.athar-rating-options.athar-nps-scale .athar-rating-circle{font-size:12px}.athar-nps-endpoints{font-size:9px}.athar-nps-distribution{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:380px){.athar-rating-options.athar-nps-scale{gap:2px}.athar-rating-options.athar-nps-scale button{border-radius:50%;font-size:10px}.athar-rating-options.athar-nps-scale .athar-rating-circle{font-size:10px}}
