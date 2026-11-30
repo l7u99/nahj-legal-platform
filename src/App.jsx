@@ -4,9 +4,12 @@ import { db, ready } from './lib'
 import Archive from './Archive'
 import Advocacy from './Advocacy'
 import AdvocacyAdmin from './AdvocacyAdmin'
-import { ImpactHome, ImpactCategoryDashboard, ImpactPortal, ImpactAssistantHome, ImpactAdmin, ImpactSurveyAdmin, ImpactSurveyPublic } from './Impact'
+import { ImpactHome, ImpactCategoryDashboard, ImpactPortal, ImpactAssistantHome, ImpactAdmin, ImpactSurveyAdmin, ImpactSurveyPublic, ImpactKPIDashboard } from './Impact'
+import { LanguageProvider, useLanguage } from './i18n'
 
 function Header() {
+  const { lang, setLang } = useLanguage()
+  const en = lang === 'en'
   return (
     <header>
       <Link to="/" className="brand">
@@ -16,25 +19,28 @@ function Header() {
           style={{ width: 76, height: 76, objectFit: 'contain', borderRadius: 12 }}
         />
         <span>
-          نهج القانوني
-          <small>من المعرفة إلى الأثر</small>
+          {en ? 'Nahj Legal' : 'نهج القانوني'}
+          <small>{en ? 'From Knowledge to Impact' : 'من المعرفة إلى الأثر'}</small>
         </span>
       </Link>
       <nav>
-        <Link to="/">الرئيسية</Link>
-        <Link to="/competitions">المسابقات</Link>
-        <Link to="/assistant">مساعد نهج الذكي</Link>
+        <Link to="/">{en ? "Home" : "الرئيسية"}</Link>
+        <Link to="/competitions">{en ? "Competitions" : "المسابقات"}</Link>
+        <Link to="/assistant">{en ? "Nahj AI" : "مساعد نهج الذكي"}</Link>
+        <button type="button" className="language-switch" onClick={() => setLang(en ? "ar" : "en")}>{en ? "العربية" : "English"} ↔</button>
       </nav>
     </header>
   )
 }
 
 function Shell({ children }) {
+  const { lang } = useLanguage()
+  const en = lang === 'en'
   return (
-    <div className="site">
+    <div className="site" lang={lang} dir={en ? "ltr" : "rtl"}>
       <Header />
       {children}
-      <footer>© 2026 نهج القانوني · المعرفة إلى الأثر</footer>
+      <footer>© 2026 {en ? "Nahj Legal · From Knowledge to Impact" : "نهج القانوني · المعرفة إلى الأثر"}</footer>
     </div>
   )
 }
@@ -65,17 +71,19 @@ function formatDate(value) {
 }
 
 function Home() {
+  const { lang } = useLanguage()
+  const en = lang === 'en'
   return (
     <Shell>
       <main className="home-v2">
         <section className="home-hero">
           <div className="home-hero-copy">
             <span className="eyebrow">NAHJ LEGAL · KNOWLEDGE TO IMPACT</span>
-            <h1>من المعرفة القانونية<br /><em>إلى أثرٍ يُصنع.</em></h1>
-            <p>منصة نهج القانوني؛ مساحة للمنافسة والتعلّم، ومنظومة لقياس الأثر والاستدامة وتطوير جودة العمل.</p>
+            <h1>{en ? "Legal Knowledge" : "من المعرفة القانونية"}<br /><em>{en ? "Into Measurable Impact." : "إلى أثرٍ يُصنع."}</em></h1>
+            <p>{en ? "Nahj Legal is a space for competition and learning, and a system for measuring impact, sustainability, and continuous improvement." : "منصة نهج القانوني؛ مساحة للمنافسة والتعلّم، ومنظومة لقياس الأثر والاستدامة وتطوير جودة العمل."}</p>
             <div className="home-actions">
-              <a className="btn" href="#nahj-gateways">استكشف بوابات نهج ↓</a>
-              <Link className="impact-outline-btn" to="/assistant">افتح مساعد نهج الذكي ←</Link>
+              <a className="btn" href="#nahj-gateways">{en ? "Explore Nahj Portals ↓" : "استكشف بوابات نهج ↓"}</a>
+              <Link className="impact-outline-btn" to="/assistant">{en ? "Open Nahj AI ←" : "افتح مساعد نهج الذكي ←"}</Link>
             </div>
           </div>
           <div className="home-hero-art" aria-hidden="true">
@@ -84,28 +92,28 @@ function Home() {
           </div>
         </section>
         <section className="home-section-head" id="nahj-gateways">
-          <div><span className="eyebrow">EXPLORE NAHJ</span><h2>بوابات نهج</h2></div>
-          <p>اختر المسار الذي يناسب هدفك وابدأ تجربتك.</p>
+          <div><span className="eyebrow">EXPLORE NAHJ</span><h2>{en ? "Nahj Portals" : "بوابات نهج"}</h2></div>
+          <p>{en ? "Choose the portal that matches your goal and start exploring." : "اختر المسار الذي يناسب هدفك وابدأ تجربتك."}</p>
         </section>
         <section className="gateway-grid">
           <article className="gateway-card gateway-competition">
             <div className="gateway-top"><span>01 / COMPETITIONS</span><b>⚖</b></div>
-            <h3>بوابة المسابقات</h3>
-            <p>تجارب قانونية تفاعلية تختبر المعرفة والتحليل والاستدلال وصياغة المرافعة.</p>
-            <Link className="gateway-enter" to="/competitions">الدخول إلى بوابة المسابقات <span>←</span></Link>
+            <h3>{en ? "Competitions Portal" : "بوابة المسابقات"}</h3>
+            <p>{en ? "Interactive legal experiences that test knowledge, analysis, reasoning, and advocacy skills." : "تجارب قانونية تفاعلية تختبر المعرفة والتحليل والاستدلال وصياغة المرافعة."}</p>
+            <Link className="gateway-enter" to="/competitions">{en ? "Enter Competitions Portal" : "الدخول إلى بوابة المسابقات"} <span>←</span></Link>
           </article>
           <article className="gateway-card gateway-impact">
             <div className="gateway-top"><span>02 / IMPACT & SUSTAINABILITY</span><b>✧</b></div>
-            <h3>منظومة قياس الأثر والاستدامة</h3>
-            <p>منظومة ذكية لتحليل جودة اللقاءات والشراكات وأداء الفرق، وتحويل البيانات إلى فرص تطوير وقرارات أوضح.</p>
-            <div className="gateway-pills"><span>تقييم اللقاءات</span><span>تقييم الشركاء</span><span>تقييم الفرق</span></div>
-            <Link className="gateway-enter" to="/impact">استكشف المنظومة <span>←</span></Link>
+            <h3>{en ? "Impact & Sustainability System" : "منظومة قياس الأثر والاستدامة"}</h3>
+            <p>{en ? "An intelligent system to assess events, partnerships, and teams—and turn data into practical improvement." : "منظومة ذكية لتحليل جودة اللقاءات والشراكات وأداء الفرق، وتحويل البيانات إلى فرص تطوير وقرارات أوضح."}</p>
+            <div className="gateway-pills"><span>{en ? "Event Reviews" : "تقييم اللقاءات"}</span><span>{en ? "Partner Reviews" : "تقييم الشركاء"}</span><span>{en ? "Team Reviews" : "تقييم الفرق"}</span></div>
+            <Link className="gateway-enter" to="/impact">{en ? "Explore the System" : "استكشف المنظومة"} <span>←</span></Link>
           </article>
         </section>
 
         <section className="home-bottom-note">
-          <div><span className="eyebrow">A BETTER WAY TO MEASURE</span><h2>لا نكتفي بما أُنجز؛<br /><em>نسأل عن الأثر الذي تحقق.</em></h2></div>
-          <p>نهج يجمع بين المعرفة، والتجربة، والتحليل؛ ليجعل التطوير مستمرًا والأثر أكثر وضوحًا.</p>
+          <div><span className="eyebrow">A BETTER WAY TO MEASURE</span><h2>{en ? "Beyond What Was Delivered;" : "لا نكتفي بما أُنجز؛"}<br /><em>{en ? "We Measure the Impact Achieved." : "نسأل عن الأثر الذي تحقق."}</em></h2></div>
+          <p>{en ? "Nahj brings together knowledge, experience, and analysis for continuous improvement and clearer impact." : "نهج يجمع بين المعرفة، والتجربة، والتحليل؛ ليجعل التطوير مستمرًا والأثر أكثر وضوحًا."}</p>
         </section>
       </main>
     </Shell>
@@ -1114,7 +1122,7 @@ function Admin() {
 }
 
 
-export default function App() {
+function AppRoutes() {
   const { pathname } = useLocation()
   const basePath = import.meta.env.BASE_URL || '/'
   const path = pathname.startsWith(basePath)
@@ -1126,6 +1134,7 @@ export default function App() {
   if (path === '/competitions') return <Competitions />
   if (path.startsWith('/rate/')) return <ImpactSurveyPublic token={path.slice('/rate/'.length).split('/')[0]} />
   if (path === '/impact') return <Shell><ImpactHome /></Shell>
+  if (path === '/impact/kpis') return <Shell><ImpactKPIDashboard /></Shell>
   if (path === '/assistant') return <Shell><ImpactAssistantHome /></Shell>
   if (path === '/impact/meetings' || path === '/impact/teams' || path === '/impact/partners' || path === '/impact/general') return <Shell><ImpactCategoryDashboard category={path.split('/')[2]} /></Shell>
   if (path.startsWith('/impact/assistant/')) return <Shell><ImpactPortal portal={path.slice('/impact/assistant/'.length).split('/')[0]} /></Shell>
@@ -1137,3 +1146,5 @@ export default function App() {
   if (path === '/admin') return <Admin />
   return <Home />
 }
+
+export default function App() { return <LanguageProvider><AppRoutes /></LanguageProvider> }
