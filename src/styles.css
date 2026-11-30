@@ -901,3 +901,15 @@
   .athar-rating-result > span { font-size:7px; }
   .narrow .actions { grid-template-columns:minmax(0,1fr); }
 }
+
+
+/* Beneficiary feedback panel below indicator statistics */
+.athar-feedback-panel{margin:0 0 28px;padding:22px}
+.athar-feedback-groups{display:grid;gap:18px}
+.athar-feedback-group{min-width:0}
+.athar-feedback-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.athar-feedback-heading h3{margin:0;color:#f0e5cb;font-size:14px;line-height:1.8}
+.athar-feedback-heading span{flex:0 0 auto;color:#d8bd83;font-size:10px}
+.athar-feedback-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.athar-feedback-quote{margin:0;min-width:0;padding:14px 16px;border:1px solid rgba(216,189,131,.15);border-radius:4px 14px 4px 14px;background:rgba(7,20,29,.3);color:#d5dee2;font-size:12px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){.athar-feedback-panel{padding:15px}.athar-feedback-list{grid-template-columns:minmax(0,1fr)}.athar-feedback-heading{flex-direction:column;gap:4px}.athar-feedback-heading h3{font-size:13px}}
