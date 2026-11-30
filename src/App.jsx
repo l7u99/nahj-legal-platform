@@ -34,11 +34,13 @@ function Header() {
 }
 
 function Shell({ children }) {
+  const { lang } = useLanguage()
+  const en = lang === 'en'
   return (
-    <div className="site">
+    <div className="site" lang={lang} dir={en ? "ltr" : "rtl"}>
       <Header />
       {children}
-      <footer>© 2026 نهج القانوني · المعرفة إلى الأثر</footer>
+      <footer>© 2026 {en ? "Nahj Legal · From Knowledge to Impact" : "نهج القانوني · المعرفة إلى الأثر"}</footer>
     </div>
   )
 }
@@ -80,7 +82,7 @@ function Home() {
             <h1>{en ? "Legal Knowledge" : "من المعرفة القانونية"}<br /><em>{en ? "Into Measurable Impact." : "إلى أثرٍ يُصنع."}</em></h1>
             <p>{en ? "Nahj Legal is a space for competition and learning, and a system for measuring impact, sustainability, and continuous improvement." : "منصة نهج القانوني؛ مساحة للمنافسة والتعلّم، ومنظومة لقياس الأثر والاستدامة وتطوير جودة العمل."}</p>
             <div className="home-actions">
-              <a className="btn" href="#nahj-gateways">{en ? "Explore Nahj Portals ↓" : "استكشف {en ? "Nahj Portals" : "بوابات نهج"} ↓"}</a>
+              <a className="btn" href="#nahj-gateways">{en ? "Explore Nahj Portals ↓" : "استكشف بوابات نهج ↓"}</a>
               <Link className="impact-outline-btn" to="/assistant">{en ? "Open Nahj AI ←" : "افتح مساعد نهج الذكي ←"}</Link>
             </div>
           </div>
@@ -98,7 +100,7 @@ function Home() {
             <div className="gateway-top"><span>01 / COMPETITIONS</span><b>⚖</b></div>
             <h3>{en ? "Competitions Portal" : "بوابة المسابقات"}</h3>
             <p>{en ? "Interactive legal experiences that test knowledge, analysis, reasoning, and advocacy skills." : "تجارب قانونية تفاعلية تختبر المعرفة والتحليل والاستدلال وصياغة المرافعة."}</p>
-            <Link className="gateway-enter" to="/competitions">الدخول إلى {en ? "Competitions Portal" : "بوابة المسابقات"} <span>←</span></Link>
+            <Link className="gateway-enter" to="/competitions">{en ? "Enter Competitions Portal" : "الدخول إلى بوابة المسابقات"} <span>←</span></Link>
           </article>
           <article className="gateway-card gateway-impact">
             <div className="gateway-top"><span>02 / IMPACT & SUSTAINABILITY</span><b>✧</b></div>
@@ -129,7 +131,7 @@ function Competitions() {
   return (
     <Shell>
       <main className="competition-page">
-        <Hero title="{en ? "Competitions Portal" : "بوابة المسابقات"}" desc="تعلّم، حلّل، استدل، واصنع حجتك القانونية." />
+        <Hero title="بوابة المسابقات" desc="تعلّم، حلّل، استدل، واصنع حجتك القانونية." />
         <div className="competition-grid">
           <section className="card competition-feature">
             <span className="gold">01 · التحدّي الأسبوعي</span>
