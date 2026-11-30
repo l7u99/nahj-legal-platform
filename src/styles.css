@@ -714,3 +714,29 @@
 @media(max-width:850px){.athar-dashboard-hero{grid-template-columns:1fr}.athar-dashboard-mark{width:165px;height:165px;grid-row:1}.athar-dashboard-mark>span{font-size:42px}.competition-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.athar-overview-strip{grid-template-columns:1fr;gap:9px;margin-bottom:35px}.athar-overview-strip>div{padding:16px 18px}.athar-overview-strip strong{font-size:24px}.athar-category-grid{grid-template-columns:1fr}.athar-category-card{min-height:220px;padding:21px}.athar-next-step{align-items:flex-start;flex-direction:column;padding:22px}.athar-dashboard-hero{padding:27px 21px}.athar-dashboard-mark{width:140px;height:140px}.athar-dashboard-actions{display:grid;grid-template-columns:1fr}.athar-dashboard-actions>*{justify-content:center}.competition-grid{grid-template-columns:1fr}.competition-feature{min-height:270px}.competition-page>.hero{padding:27px 21px}.narrow>.hero{padding:22px 19px}.narrow .actions{flex-wrap:wrap}.narrow .actions>*{flex:1}.impact-page{padding-top:18px}}
 @media(prefers-reduced-motion:reduce){.athar-category-card,.competition-feature,.narrow .option{transition:none}}
+
+
+/* Athar: circular KPI indicators and circular survey rating scale */
+.athar-kpi-circular-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.athar-kpi-circular{display:flex;align-items:center;gap:20px;min-height:170px;padding:20px 22px;}
+.athar-kpi-circle{width:112px;height:112px;flex:0 0 112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#d8bd83 var(--kpi-progress),rgba(255,255,255,.1) 0);position:relative;box-shadow:0 0 24px rgba(216,189,131,.08);}
+.athar-kpi-circle:before{content:"";position:absolute;inset:8px;border-radius:50%;background:linear-gradient(145deg,#1a3446,#102431);border:1px solid rgba(216,189,131,.2);}
+.athar-kpi-circle>div{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;}
+.athar-kpi-circle strong{font-size:17px;line-height:1.25;color:#f0e5cb;max-width:88px;overflow-wrap:anywhere;}
+.athar-kpi-circle small{font-size:9px;color:#d8bd83;}
+.athar-kpi-circular-copy{min-width:0;flex:1;}
+.athar-kpi-circular-copy>span{display:block;color:#f0e5cb;font-size:14px;font-weight:750;margin-bottom:8px;}
+.athar-kpi-circular-copy>small{display:block;color:#aebdc5;font-size:10px;line-height:1.8;}
+.athar-kpi-circular-copy .athar-kpi-description{margin:8px 0 0;color:#91a6b1;font-size:10px;line-height:1.8;}
+.athar-rating-circles{display:flex;align-items:flex-start;justify-content:flex-start;gap:clamp(10px,3vw,25px);flex-wrap:wrap;}
+.athar-rating-circles button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:58px;padding:4px!important;border:0!important;background:transparent!important;color:#c4d0d5!important;box-shadow:none!important;}
+.athar-rating-circles .athar-rating-circle{width:48px;height:48px;border:1px solid rgba(216,189,131,.32);border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.045);font-size:15px;font-weight:750;transition:all .2s;}
+.athar-rating-circles button:nth-child(1) .athar-rating-circle{--rating-color:#d47b72}
+.athar-rating-circles button:nth-child(2) .athar-rating-circle{--rating-color:#d9a46f}
+.athar-rating-circles button:nth-child(3) .athar-rating-circle{--rating-color:#d6c17c}
+.athar-rating-circles button:nth-child(4) .athar-rating-circle{--rating-color:#8eb69b}
+.athar-rating-circles button:nth-child(5) .athar-rating-circle{--rating-color:#55b89b}
+.athar-rating-circles button.selected .athar-rating-circle{border:3px solid var(--rating-color);background:color-mix(in srgb,var(--rating-color) 22%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--rating-color) 13%,transparent),0 0 22px color-mix(in srgb,var(--rating-color) 25%,transparent);transform:translateY(-2px);}
+.athar-rating-circles button small{font-size:9px;color:#aebdc5;white-space:nowrap;}
+.athar-rating-circles button.selected small{color:#f0e5cb;}
+@media(max-width:700px){.athar-kpi-circular-grid{grid-template-columns:1fr}.athar-kpi-circular{gap:15px;padding:17px}.athar-kpi-circle{width:96px;height:96px;flex-basis:96px}.athar-rating-circles{gap:10px;justify-content:space-between}.athar-rating-circles button{min-width:48px}.athar-rating-circles .athar-rating-circle{width:43px;height:43px}}
