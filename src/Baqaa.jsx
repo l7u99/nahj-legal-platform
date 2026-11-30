@@ -99,7 +99,7 @@ export default function BaqaaHome({ category: selectedCategory = 'all' }) {
     if (saving || !form.title.trim()) return
     setSaving(true); setNotice(''); setError('')
     const { data: sessionData } = await db.auth.getSession()
-    const payload = { ...form, title: form.title.trim(), evidence_count: Math.max(0, Number(form.evidence_count) || 0), reuse_count: Math.max(0, Number(form.reuse_count) || 0), created_by: sessionData?.session?.user?.id || null }
+    const payload = { ...form, start_date: form.start_date || null, review_date: form.review_date || null, title: form.title.trim(), evidence_count: Math.max(0, Number(form.evidence_count) || 0), reuse_count: Math.max(0, Number(form.reuse_count) || 0), created_by: sessionData?.session?.user?.id || null }
     const { error: insertError } = await db.from('sustainability_records').insert(payload)
     if (insertError) setError('تعذر حفظ السجل: ' + insertError.message)
     else { setForm(emptyForm); setShowForm(false); setNotice('تم حفظ السجل وتحديث مؤشرات الاستدامة.'); await loadRecords() }
