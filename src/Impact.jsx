@@ -260,10 +260,19 @@ function AtharDashboardReport({ category, meta }) {
 export function ImpactCategoryDashboard({ category }) {
   const access = useImpactAccess()
   const data = useAtharSurveyData(access.allowed)
+  const [selectedSurveyId, setSelectedSurveyId] = useState('')
   const meta = atharCategoryMeta[category]
   if (!access.allowed) return <ImpactAccessNotice loading={access.loading} />
   if (!meta) return <main className="impact-page"><div className="impact-chat-card"><h1>لوحة المؤشرات غير موجودة</h1><Link to="/impact">العودة إلى أثَر</Link></div></main>
-  const surveys = data.surveys.filter(item => item.category === category)
+  const categorySurveys = data.surveys.filter(item => item.category === category)
+  const currentSurvey = categorySurveys
+    .filter(item => item.status !== 'closed')
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0] || null
+  const selectedSurvey = selectedSurveyId
+    ? categorySurveys.find(item => item.id === selectedSurveyId) || currentSurvey
+    : currentSurvey
+  const surveys = selectedSurvey ? [selectedSurvey] : []
+  const viewingArchive = selectedSurvey?.status === 'closed'
   const surveyIds = new Set(surveys.map(item => item.id))
   const responses = data.responses.filter(item => surveyIds.has(item.survey_id))
   const questionIds = new Set(data.questions.filter(item => surveyIds.has(item.survey_id) && item.question_type === 'rating' && !(Array.isArray(item.options) && item.options.includes(10))).map(item => item.id))
@@ -324,6 +333,17 @@ export function ImpactCategoryDashboard({ category }) {
       <div className="impact-breadcrumb"><Link to="/impact">أثَر</Link><span>/</span><b>{meta.shortTitle}</b></div>
       <section className="athar-dashboard-hero athar-category-hero"><div><span className="eyebrow">ATHAR · {meta.number} / INDICATORS</span><h1>لوحة مؤشرات <em>{meta.shortTitle}</em></h1><p>{meta.description} تعرض هذه اللوحة بيانات هذا المجال فقط، ولا تخلطها بمؤشرات المجالات الأخرى.</p><div className="athar-dashboard-actions"><Link className="impact-primary" to="/admin/impact/surveys">إدارة استبيانات هذا المجال ←</Link><Link className="impact-outline-btn" to="/impact/kpis">برنامج مؤشرات الأداء KPI ↗</Link><Link className="impact-outline-btn" to="/impact">العودة إلى لوحة أثَر</Link></div></div><div className="athar-dashboard-mark"><span>أثَر</span><small>{meta.number} · NAHJ</small><i>✧</i></div></section>
       {data.error && <div className="impact-inline-notice" role="status">{data.error}</div>}
+      <section className="athar-panel athar-survey-scope">
+        <div className="athar-panel-heading"><div><span className="eyebrow">SURVEY-SCOPED INDICATORS</span><h2>الاستبيان المعروض</h2></div><span className="athar-count-pill">{viewingArchive ? 'عرض من الأرشيف' : selectedSurvey ? 'الاستبيان الحالي' : 'لا يوجد استبيان نشط'}</span></div>
+        <label>اختاري الاستبيان لعرض مؤشراته
+          <select value={selectedSurvey?.id || ''} onChange={event => setSelectedSurveyId(event.target.value)}>
+            <option value="">الاستبيان الحالي {currentSurvey ? '— ' + currentSurvey.title : '— لا يوجد استبيان نشط'}</option>
+            {categorySurveys.filter(item => item.id !== currentSurvey?.id).map(item => <option key={item.id} value={item.id}>{item.status === 'closed' ? 'الأرشيف' : item.status === 'draft' ? 'مسودة' : 'منشور'} — {item.title}</option>)}
+          </select>
+        </label>
+        {viewingArchive && <p className="athar-form-hint">أنتِ تستعرضين نتائج استبيان مؤرشف. بياناته محفوظة ولا تؤثر في مؤشرات الاستبيان الحالي.</p>}
+        {!selectedSurvey && <p className="athar-form-hint">لا يوجد استبيان حالي مفتوح أو قيد الإعداد لهذا المجال. اختاري استبيانًا من الأرشيف لمراجعة نتائجه.</p>}
+      </section>
       <section className="athar-kpi-grid">
         <article className="athar-kpi"><span>الحضور الفعلي المسجل</span><strong>{data.loading ? '—' : attendanceKnown.length ? totalAttendees.toLocaleString('ar-SA') : '—'}</strong><small>{attendanceKnown.length.toLocaleString('ar-SA')} استبيانًا لديه عدد حضور مدخل</small><i>◉</i></article>
         <article className="athar-kpi"><span>عدد المستجيبين</span><strong>{data.loading ? '—' : responses.length.toLocaleString('ar-SA')}</strong><small>ردود الاستبيانات في هذا المجال</small><i>↗</i></article>
@@ -904,7 +924,7 @@ export function ImpactSurveyAdmin() {
     const { error: updateError } = await db.from('impact_surveys').update({ status, updated_at: new Date().toISOString() }).eq('id', survey.id)
     if (updateError) setError('تعذر تحديث حالة الاستبيان.')
     else {
-      setNotice(status === 'published' ? 'تم نشر الاستبيان وأصبح رابطه متاحًا.' : status === 'closed' ? 'تم إغلاق استقبال الردود.' : 'تمت إعادة الاستبيان إلى المسودات.')
+      setNotice(status === 'published' ? 'تم نشر الاستبيان وأصبح رابطه متاحًا.' : status === 'closed' ? 'تم إغلاق الاستبيان وحفظه في الأرشيف. جميع الإجابات والإحصائيات ما زالت محفوظة.' : 'تمت إعادة الاستبيان إلى المسودات.')
       await loadSurveys()
     }
     setBusyId('')
@@ -969,7 +989,7 @@ export function ImpactSurveyAdmin() {
           <div className="athar-survey-filter"><label htmlFor="athar-survey-category-filter">تصفية حسب المجال</label><select id="athar-survey-category-filter" value={surveyFilter} onChange={event => setSurveyFilter(event.target.value)}><option value="all">جميع المجالات</option><option value="meetings">اللقاءات والفعاليات</option><option value="teams">الفرق والأعضاء</option><option value="partners">الشراكات</option><option value="general">التقييمات العامة</option></select></div>
           {filteredSurveys.length ? <div className="athar-survey-list">{filteredSurveys.map(survey => {
             const responseCount = responses.filter(row => row.survey_id === survey.id).length
-            const statusLabel = survey.status === 'published' ? 'منشور' : survey.status === 'closed' ? 'مغلق' : 'مسودة'
+            const statusLabel = survey.status === 'published' ? 'منشور' : survey.status === 'closed' ? 'مؤرشف' : 'مسودة'
             return <article className="athar-survey-row" key={survey.id}>
               <div className="athar-survey-row-top"><span className={'athar-survey-status ' + survey.status}>{statusLabel}</span><small>{categoryLabels[survey.category] || 'عام'}</small></div>
               <h3>{survey.title}</h3><p>{survey.description || 'لا يوجد وصف مضاف.'}</p>
@@ -980,7 +1000,7 @@ export function ImpactSurveyAdmin() {
               <div className="athar-survey-row-actions">
                 {(survey.status === 'draft' || survey.status === 'closed') && responseCount === 0 && <button className="impact-outline-btn" type="button" disabled={busyId === survey.id} onClick={() => startEditSurvey(survey)}>تعديل الاستبيان</button>}
                 {survey.status === 'draft' && <button className="impact-primary-btn" type="button" disabled={busyId === survey.id} onClick={() => setSurveyStatus(survey, 'published')}>نشر الاستبيان</button>}
-                {survey.status === 'published' && <button className="impact-outline-btn" type="button" disabled={busyId === survey.id} onClick={() => setSurveyStatus(survey, 'closed')}>إغلاق الردود</button>}
+                {survey.status === 'published' && <button className="impact-outline-btn" type="button" disabled={busyId === survey.id} onClick={() => setSurveyStatus(survey, 'closed')}>إغلاق وأرشفة الاستبيان</button>}
                 {survey.status === 'closed' && <button className="impact-outline-btn" type="button" disabled={busyId === survey.id} onClick={() => setSurveyStatus(survey, 'published')}>إعادة النشر</button>}
                 {survey.status === 'published' && <button className="impact-outline-btn" type="button" onClick={() => copySurveyLink(survey)}>نسخ رابط التقييم</button>}
               </div>
