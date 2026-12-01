@@ -973,3 +973,174 @@
 .baqaa-assistant-symbol{width:66px;height:66px;border:1px solid rgba(217,189,125,.55);border-radius:50%;display:grid;place-items:center;color:var(--nahj-gold);font-size:29px}
 .baqaa-assistant-entry h2{margin:6px 0;font-size:20px;color:#f5f1e8}.baqaa-assistant-entry p{margin:0;color:#aebbc3;font-size:11px;line-height:1.9;max-width:620px}
 @media(max-width:700px){.baqaa-assistant-entry{grid-template-columns:auto 1fr;padding:17px;gap:13px}.baqaa-assistant-symbol{width:52px;height:52px}.baqaa-assistant-entry h2{font-size:17px}.baqaa-assistant-entry>.impact-primary{grid-column:1/-1;justify-content:center}}
+
+
+/* Final mobile-only layout corrections — desktop rules remain untouched */
+@media (max-width: 650px) {
+  html, body, #root, .site { max-width:100%; overflow-x:clip; }
+  *, *::before, *::after { box-sizing:border-box; }
+
+  main.home-v2.nahj-home-premium {
+    width:calc(100% - 28px);
+    max-width:760px;
+    min-width:0;
+    margin-inline:auto;
+    padding-inline:0;
+  }
+  .nahj-premium-hero {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    padding:22px 17px 58px;
+    gap:14px;
+  }
+  .nahj-hero-copy, .nahj-hero-visual, .nahj-hero-bottomline {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+  }
+  .nahj-hero-copy { text-align:right; }
+  .nahj-hero-copy h1 {
+    max-width:100%;
+    font-size:clamp(32px,8.8vw,43px);
+    line-height:1.42;
+    letter-spacing:-.6px;
+    overflow-wrap:normal;
+    word-break:normal;
+  }
+  .nahj-hero-copy > p {
+    max-width:100%;
+    font-size:13px;
+    line-height:2;
+    overflow-wrap:break-word;
+    word-break:normal;
+  }
+  .nahj-hero-visual {
+    min-height:180px;
+    height:180px;
+    overflow:hidden;
+    order:0;
+  }
+  .nahj-hero-copy { order:1; }
+  .nahj-premium-actions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    width:100%;
+    gap:9px;
+  }
+  .nahj-premium-actions > a {
+    width:100%;
+    min-width:0;
+    justify-content:space-between;
+    padding-inline:16px;
+  }
+  .nahj-premium-actions span,
+  .nahj-portal-card-copy strong span,
+  .nahj-ai-ribbon > a span {
+    display:inline-block;
+    font-family:Arial, sans-serif;
+    font-variant-emoji:text;
+    font-size:1.05em;
+    line-height:1;
+    flex:0 0 auto;
+  }
+  .nahj-portals-premium, .nahj-manifesto, .nahj-ai-ribbon, .nahj-home-signoff {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+  }
+  .nahj-premium-card-grid { grid-template-columns:minmax(0,1fr); }
+  .nahj-premium-portal {
+    width:100%;
+    min-width:0;
+    min-height:0;
+    padding:17px;
+    grid-template-rows:auto 118px auto;
+  }
+  .nahj-portal-card-copy, .nahj-portal-card-copy h3, .nahj-portal-card-copy p {
+    min-width:0;
+    max-width:100%;
+    overflow-wrap:break-word;
+  }
+
+  .athar-dashboard-hero,
+  .athar-panel,
+  .athar-indicator-row,
+  .athar-prepost-card,
+  .athar-feedback-panel {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+  }
+  .athar-indicator-row {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    align-items:stretch;
+  }
+  .athar-indicator-row > div,
+  .athar-indicator-row > div:first-child,
+  .athar-rating-summary,
+  .athar-rating-distribution,
+  .athar-choice-breakdown,
+  .athar-text-responses {
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    grid-column:1 / -1;
+  }
+  .athar-rating-summary { flex-wrap:wrap; gap:7px; }
+  .athar-rating-distribution,
+  .athar-nps-distribution {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:6px 3px;
+  }
+  .athar-rating-result { min-width:0; width:100%; }
+  .athar-rating-result > b {
+    max-width:100%;
+    font-size:9px;
+    line-height:1.5;
+    overflow-wrap:normal;
+    word-break:keep-all;
+  }
+  .athar-rating-result > span {
+    max-width:100%;
+    font-size:8px;
+    line-height:1.4;
+    white-space:nowrap;
+    overflow-wrap:normal;
+  }
+  .athar-nps-distribution .athar-rating-result > b { display:none; }
+  .athar-rating-scale-note { overflow-wrap:break-word; }
+  .athar-nps-endpoints { gap:8px; flex-wrap:wrap; }
+  .athar-bar-chart { width:100%; min-width:0; gap:5px; padding-inline:2px; }
+  .athar-bar-column { min-width:0; }
+  .athar-bar-column > small {
+    max-width:100%;
+    white-space:normal;
+    text-align:center;
+    font-size:8px;
+    line-height:1.35;
+    word-break:keep-all;
+  }
+  .athar-choice-breakdown > div {
+    grid-template-columns:minmax(0,1fr) auto;
+    min-width:0;
+    gap:5px 8px;
+  }
+  .athar-choice-breakdown > div > span {
+    min-width:0;
+    overflow-wrap:break-word;
+  }
+}
+@media (max-width: 380px) {
+  main.home-v2.nahj-home-premium { width:calc(100% - 22px); }
+  .nahj-premium-hero { padding-inline:14px; }
+  .nahj-hero-copy h1 { font-size:clamp(30px,8.5vw,36px); }
+  .athar-rating-distribution, .athar-nps-distribution { gap:5px 2px; }
+  .athar-rating-result-ring { width:34px; }
+}
