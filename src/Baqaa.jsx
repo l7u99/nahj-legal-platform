@@ -125,6 +125,7 @@ export default function BaqaaHome({ category: selectedCategory = 'all' }) {
     </section>
     {error && <div className="impact-inline-notice" role="alert">{error}</div>}
     {notice && <div className="baqaa-success" role="status">{notice}</div>}
+    <section className="baqaa-assistant-entry"><div className="baqaa-assistant-symbol">✧</div><div><span className="eyebrow">NAHJ AI · BAQAA</span><h2>مساعد بقاء الذكي</h2><p>اسأليه عن مؤشرات الاستدامة، السجلات التي تحتاج متابعة، وفجوات البرامج والشراكات والمعرفة. إجاباته مرتبطة بالبيانات المسجلة في المنظومة.</p></div><Link className="impact-primary" to="/impact/assistant/baqaa">ابدأ المحادثة الذكية ←</Link></section>
     <section className="baqaa-overview">
       <div className="baqaa-overview-main"><small>مؤشر الاستدامة العام</small><strong>{loading ? '—' : overallRate + '%'}</strong><span>نسبة السجلات القائمة أو المستمرة أو المتجددة من إجمالي السجلات</span><div className="baqaa-progress"><i style={{width: overallRate + '%'}}/></div></div>
       <div><small>إجمالي السجلات</small><strong>{loading ? '—' : records.length.toLocaleString('ar-SA')}</strong><span>برنامجًا وشراكة ومخرجًا معرفيًا</span></div>
