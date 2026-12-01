@@ -335,14 +335,14 @@ export function ImpactCategoryDashboard({ category }) {
       {data.error && <div className="impact-inline-notice" role="status">{data.error}</div>}
       <section className="athar-panel athar-survey-scope">
         <div className="athar-panel-heading"><div><span className="eyebrow">SURVEY-SCOPED INDICATORS</span><h2>الاستبيان المعروض</h2></div><span className="athar-count-pill">{viewingArchive ? 'عرض من الأرشيف' : selectedSurvey ? 'الاستبيان الحالي' : 'لا يوجد استبيان نشط'}</span></div>
-        <label>اختاري الاستبيان لعرض مؤشراته
+        <label>اختار الاستبيان لعرض مؤشراته
           <select value={selectedSurvey?.id || ''} onChange={event => setSelectedSurveyId(event.target.value)}>
             <option value="">الاستبيان الحالي {currentSurvey ? '— ' + currentSurvey.title : '— لا يوجد استبيان نشط'}</option>
             {categorySurveys.filter(item => item.id !== currentSurvey?.id).map(item => <option key={item.id} value={item.id}>{item.status === 'closed' ? 'الأرشيف' : item.status === 'draft' ? 'مسودة' : 'منشور'} — {item.title}</option>)}
           </select>
         </label>
         {viewingArchive && <p className="athar-form-hint">أنتِ تستعرضين نتائج استبيان مؤرشف. بياناته محفوظة ولا تؤثر في مؤشرات الاستبيان الحالي.</p>}
-        {!selectedSurvey && <p className="athar-form-hint">لا يوجد استبيان حالي مفتوح أو قيد الإعداد لهذا المجال. اختاري استبيانًا من الأرشيف لمراجعة نتائجه.</p>}
+        {!selectedSurvey && <p className="athar-form-hint">لا يوجد استبيان حالي مفتوح أو قيد الإعداد لهذا المجال. اختار استبيانًا من الأرشيف لمراجعة نتائجه.</p>}
       </section>
       <section className="athar-kpi-grid">
         <article className="athar-kpi"><span>الحضور الفعلي المسجل</span><strong>{data.loading ? '—' : attendanceKnown.length ? totalAttendees.toLocaleString('ar-SA') : '—'}</strong><small>{attendanceKnown.length.toLocaleString('ar-SA')} استبيانًا لديه عدد حضور مدخل</small><i>◉</i></article>
