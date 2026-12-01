@@ -5,7 +5,6 @@ import { db } from './lib'
 export default function ImpactShareAccess() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const [message, setMessage] = useState('جارٍ التحقق من رابط الدعوة…')
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -56,7 +55,7 @@ export default function ImpactShareAccess() {
       <section className="impact-chat-card center">
         <span className="eyebrow">NAHJ · IMPACT & SUSTAINABILITY</span>
         <h1>الدخول إلى منظومة أثَر وبقاء</h1>
-        {error ? <div className="impact-error" role="alert">{error}</div> : <p>{message}</p>}
+        {error ? <div className="impact-error" role="alert">{error}</div> : <p>جارٍ التحقق من رابط الدعوة…</p>}
         {error && <button className="btn" type="button" onClick={() => window.location.reload()}>إعادة المحاولة</button>}
       </section>
     </main>
