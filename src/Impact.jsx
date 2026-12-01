@@ -645,7 +645,7 @@ export function ImpactAdmin() {
     await loadReports()
   }
 
-  const labels = { meetings: 'تقييم اللقاءات', partners: 'تقييم الشركاء', teams: 'تقييم الفرق والأعضاء' }
+  const labels = { meetings: 'تقييم اللقاءات', partners: 'تقييم الشركاء', teams: 'تقييم الفرق والأعضاء', general: 'التقييمات العامة', baqaa: 'منظومة بقاء' }
   const visible = reports.filter(row => filter === 'all' || row.portal === filter)
   const counts = {
     total: reports.length,
@@ -668,7 +668,7 @@ export function ImpactAdmin() {
       <section className="impact-portal-heading">
         <span className="eyebrow">NAHJ · IMPACT ADMINISTRATION</span>
         <h1>سجل تقارير الأثر</h1>
-        <p>متابعة التقارير المحفوظة ومراجعتها وأرشفتها.</p>
+        <p>مركز موحّد لحفظ تقارير الأثر والرجوع إليها، ومتابعة مراجعتها وأرشفتها حسب مجال العمل.</p>
       </section>
       <div className="impact-admin-stats">
         <div><strong>{counts.total}</strong><span>إجمالي التقارير</span></div>
@@ -680,7 +680,7 @@ export function ImpactAdmin() {
         <div className="impact-admin-list">
           <div className="impact-admin-toolbar">
             <select value={filter} onChange={event => setFilter(event.target.value)}>
-              <option value="all">كل البوابات</option><option value="meetings">اللقاءات</option><option value="partners">الشركاء</option><option value="teams">الفرق والأعضاء</option>
+              <option value="all">كل المجالات</option><option value="meetings">اللقاءات والفعاليات</option><option value="partners">الشركاء</option><option value="teams">الفرق والأعضاء</option><option value="general">التقييمات العامة</option><option value="baqaa">بقاء والاستدامة</option>
             </select>
             <button type="button" className="impact-outline-btn" onClick={loadReports} disabled={loading}>{loading ? 'جارٍ التحديث…' : 'تحديث السجل ↻'}</button>
           </div>
@@ -697,7 +697,7 @@ export function ImpactAdmin() {
         </div>
         <div className="impact-admin-detail">
           {selected ? <>
-            <div className="impact-report-head"><span className="eyebrow">{labels[selected.portal]}</span><h2>{selected.title}</h2><p>{selected.report?.executive_summary}</p></div>
+            <div className="impact-report-head"><span className="eyebrow">{labels[selected.portal] || 'تقرير قياس الأثر'}</span><h2>{selected.title}</h2><p>{selected.report?.executive_summary}</p></div>
             <div className="impact-report-section"><h3>المؤشرات</h3>{(selected.report?.indicators || []).map((item,index)=><article className="impact-indicator" key={index}><b>{item.name}</b><strong>{item.value ?? 'غير متوفر'}</strong><p>{item.interpretation}</p></article>)}</div>
             <div className="impact-report-section"><h3>التوصيات</h3><ul>{(selected.report?.recommendations || []).map((item,index)=><li key={index}><b>{item.action}</b> — {item.rationale}</li>)}</ul></div>
             <div className="impact-report-section"><h3>الفجوات</h3><ul>{(selected.report?.gaps || []).map((item,index)=><li key={index}>{item}</li>)}</ul></div>
