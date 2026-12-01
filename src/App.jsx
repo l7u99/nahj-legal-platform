@@ -6,6 +6,7 @@ import Advocacy from './Advocacy'
 import AdvocacyAdmin from './AdvocacyAdmin'
 import { ImpactHome, ImpactCategoryDashboard, ImpactPortal, ImpactAssistantHome, ImpactAdmin, ImpactSurveyAdmin, ImpactSurveyPublic, ImpactKPIDashboard } from './Impact'
 import BaqaaHome from './Baqaa'
+import ImpactShareAccess from './ImpactShareAccess'
 import { LanguageProvider, useLanguage } from './i18n'
 
 function Header() {
@@ -1113,6 +1114,7 @@ function AppRoutes() {
   if (path === '/archive') return <Archive />
   if (path === '/competitions') return <Competitions />
   if (path.startsWith('/rate/')) return <ImpactSurveyPublic token={path.slice('/rate/'.length).split('/')[0]} />
+  if (path.startsWith('/impact/access')) return <ImpactShareAccess />
   if (path === '/impact') return <Shell><ImpactHome /></Shell>
   if (path === '/impact/baqaa') return <Shell><BaqaaHome /></Shell>
   if (path.startsWith('/impact/baqaa/')) return <Shell><BaqaaHome category={path.slice('/impact/baqaa/'.length).split('/')[0]} /></Shell>
