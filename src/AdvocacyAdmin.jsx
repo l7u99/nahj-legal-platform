@@ -24,8 +24,9 @@ function qualifiedTopTen(rows) {
       String(row.final_argument || '').trim().length >= 1000
     )
     .sort((a, b) =>
-      Number(b.total_score || 0) - Number(a.total_score || 0) ||
       new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime() ||
+      Number(b.ai_score || 0) - Number(a.ai_score || 0) ||
+      Number(b.total_score || 0) - Number(a.total_score || 0) ||
       Number(a.duration_seconds ?? Number.MAX_SAFE_INTEGER) - Number(b.duration_seconds ?? Number.MAX_SAFE_INTEGER)
     )
     .slice(0, 10)
@@ -365,7 +366,7 @@ export default function AdvocacyAdmin() {
 
       <section className="card">
         <h2>العشرة الأوائل المستحقون</h2>
-        <p>لا يدخل الترتيب إلا من حقق 15/15 في المراحل الموضوعية، وحصل على 8/10 على الأقل في تقييم المرافعة، وكانت مرافعتُه 1,000 حرف فأكثر. الترتيب بحسب الدرجة النهائية من 25، وعند التعادل يسبق الأقدم تسليمًا.</p>
+        <p>لا يدخل الترتيب إلا من حقق 15/15 في المراحل الموضوعية، وحصل على 8/10 على الأقل في تقييم المرافعة، وكانت مرافعتُه 1,000 حرف فأكثر. الترتيب بحسب أسبقية وقت التسليم بين المستوفين لشروط الجودة؛ ثم تُقدّم الأعلى تقييمًا عند تساوي وقت التسليم.</p>
         <div className="actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <span className="badge">المؤهلون حاليًا: {qualifiedTopTen(allSubmissions).length} من 10</span>
           <button className="btn" type="button" onClick={runTopTenEvaluation} disabled={rankingRunning}>
