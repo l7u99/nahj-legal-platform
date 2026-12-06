@@ -378,7 +378,19 @@ export default function AdvocacyAdmin() {
           <article className="leader" key={row.id}>
             <b>#{index + 1} · {row.full_name}</b>
             <span>{Number(row.total_score || 0).toFixed(2)} / 25</span>
-            <small>المرافعة: {Number(row.ai_score).toFixed(2)} / 10 · الموضوعي: 15 / 15 · {dateLabel(row.submitted_at)}</small>
+            <small>المرافعة: {Number(row.ai_score).toFixed(2)} / 10 · الموضوعي: 15 / 15 · وقت التسليم: {dateLabel(row.submitted_at)}</small>
+            <details style={{marginTop:'.75rem'}}>
+              <summary style={{cursor:'pointer',fontWeight:700}}>قراءة المرافعة وتفاصيل التقييم</summary>
+              <div style={{marginTop:'.75rem'}}>
+                <h4>المرافعة القانونية</h4>
+                <p style={{whiteSpace:'pre-wrap',lineHeight:2}}>{row.final_argument || 'لم تُسجل مرافعة ختامية.'}</p>
+                <h4>تفصيل تقييم الذكاء الاصطناعي</h4>
+                {Array.isArray(row.ai_feedback?.criteria) && row.ai_feedback.criteria.length ? row.ai_feedback.criteria.map(item => (
+                  <p key={item.key}><strong>{item.label}:</strong> {item.score} / 2 — {item.reason}</p>
+                )) : <p>لا تتوفر تفاصيل معيارية للتقييم.</p>}
+                {row.ai_feedback?.summary && <p>{row.ai_feedback.summary}</p>}
+              </div>
+            </details>
           </article>
         )) : <p>لم تكتمل بعد قائمة العشرة الأوائل. شغّلي التقييم الآلي للمشاركات المستوفية للشروط.</p>}
         <p className="muted">التقييم الآلي أداة فرز مساعدة، وتُراجع المرافعات والمراجع النظامية بشريًا قبل إعلان النتائج النهائية.</p>
