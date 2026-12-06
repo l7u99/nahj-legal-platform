@@ -367,32 +367,56 @@ export default function AdvocacyAdmin() {
       <section className="card">
         <h2>العشرة الأوائل المستحقون</h2>
         <p>لا يدخل الترتيب إلا من حقق 15/15 في المراحل الموضوعية، وحصل على 8/10 على الأقل في تقييم المرافعة، وكانت مرافعتُه 1,000 حرف فأكثر. الترتيب بحسب أسبقية وقت التسليم بين المستوفين لشروط الجودة؛ ثم تُقدّم الأعلى تقييمًا عند تساوي وقت التسليم.</p>
-        <div className="actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <div className="actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
           <span className="badge">المؤهلون حاليًا: {qualifiedTopTen(allSubmissions).length} من 10</span>
           <button className="btn" type="button" onClick={runTopTenEvaluation} disabled={rankingRunning}>
             {rankingRunning ? 'جارٍ تقييم المرافعات...' : 'تشغيل تقييم الذكاء الاصطناعي وترتيب العشرة'}
           </button>
         </div>
         {rankingProgress && <p className="muted">{rankingProgress}</p>}
-        {qualifiedTopTen(allSubmissions).length ? qualifiedTopTen(allSubmissions).map((row, index) => (
-          <article className="leader" key={row.id}>
-            <b>#{index + 1} · {row.full_name}</b>
-            <span>{Number(row.total_score || 0).toFixed(2)} / 25</span>
-            <small>المرافعة: {Number(row.ai_score).toFixed(2)} / 10 · الموضوعي: 15 / 15 · وقت التسليم: {dateLabel(row.submitted_at)}</small>
-            <details style={{marginTop:'.75rem'}}>
-              <summary style={{cursor:'pointer',fontWeight:700}}>قراءة المرافعة وتفاصيل التقييم</summary>
-              <div style={{marginTop:'.75rem'}}>
-                <h4>المرافعة القانونية</h4>
-                <p style={{whiteSpace:'pre-wrap',lineHeight:2}}>{row.final_argument || 'لم تُسجل مرافعة ختامية.'}</p>
-                <h4>تفصيل تقييم الذكاء الاصطناعي</h4>
-                {Array.isArray(row.ai_feedback?.criteria) && row.ai_feedback.criteria.length ? row.ai_feedback.criteria.map(item => (
-                  <p key={item.key}><strong>{item.label}:</strong> {item.score} / 2 — {item.reason}</p>
-                )) : <p>لا تتوفر تفاصيل معيارية للتقييم.</p>}
-                {row.ai_feedback?.summary && <p>{row.ai_feedback.summary}</p>}
-              </div>
-            </details>
-          </article>
-        )) : <p>لم تكتمل بعد قائمة العشرة الأوائل. شغّلي التقييم الآلي للمشاركات المستوفية للشروط.</p>}
+        {qualifiedTopTen(allSubmissions).length ? (
+          <div style={{ width: '100%', overflowX: 'auto', marginTop: 18, border: '1px solid rgba(255,255,255,.14)', borderRadius: 14 }}>
+            <table style={{ width: '100%', minWidth: 850, borderCollapse: 'collapse', textAlign: 'right', direction: 'rtl', fontSize: 14 }}>
+              <thead>
+                <tr style={{ background: 'rgba(255,255,255,.08)' }}>
+                  <th style={{padding:'14px 12px',whiteSpace:'nowrap'}}>الترتيب</th>
+                  <th style={{padding:'14px 12px'}}>اسم المتسابق</th>
+                  <th style={{padding:'14px 12px',whiteSpace:'nowrap'}}>الموضوعي</th>
+                  <th style={{padding:'14px 12px',whiteSpace:'nowrap'}}>المرافعة</th>
+                  <th style={{padding:'14px 12px',whiteSpace:'nowrap'}}>الإجمالي</th>
+                  <th style={{padding:'14px 12px',whiteSpace:'nowrap'}}>وقت التسليم</th>
+                  <th style={{padding:'14px 12px',whiteSpace:'nowrap'}}>المرافعة والتقييم</th>
+                </tr>
+              </thead>
+              <tbody>
+                {qualifiedTopTen(allSubmissions).map((row, index) => (
+                  <tr key={row.id} style={{borderTop:'1px solid rgba(255,255,255,.12)'}}>
+                    <td style={{padding:'14px 12px',fontWeight:800,whiteSpace:'nowrap'}}>#{index + 1}</td>
+                    <td style={{padding:'14px 12px',fontWeight:700,minWidth:180}}>{row.full_name}</td>
+                    <td style={{padding:'14px 12px',whiteSpace:'nowrap'}}>15 / 15</td>
+                    <td style={{padding:'14px 12px',whiteSpace:'nowrap'}}>{Number(row.ai_score).toFixed(2)} / 10</td>
+                    <td style={{padding:'14px 12px',fontWeight:800,whiteSpace:'nowrap'}}>{Number(row.total_score || 0).toFixed(2)} / 25</td>
+                    <td style={{padding:'14px 12px',whiteSpace:'nowrap'}}>{dateLabel(row.submitted_at)}</td>
+                    <td style={{padding:'14px 12px',minWidth:190}}>
+                      <details>
+                        <summary style={{cursor:'pointer',fontWeight:700,whiteSpace:'nowrap'}}>قراءة المرافعة</summary>
+                        <div style={{marginTop:12,minWidth:260,maxWidth:520,whiteSpace:'normal'}}>
+                          <h4>المرافعة القانونية</h4>
+                          <p style={{whiteSpace:'pre-wrap',lineHeight:2}}>{row.final_argument || 'لم تُسجل مرافعة ختامية.'}</p>
+                          <h4>تفصيل تقييم الذكاء الاصطناعي</h4>
+                          {Array.isArray(row.ai_feedback?.criteria) && row.ai_feedback.criteria.length ? row.ai_feedback.criteria.map(item => (
+                            <p key={item.key}><strong>{item.label}:</strong> {item.score} / 2 — {item.reason}</p>
+                          )) : <p>لا تتوفر تفاصيل معيارية للتقييم.</p>}
+                          {row.ai_feedback?.summary && <p>{row.ai_feedback.summary}</p>}
+                        </div>
+                      </details>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p>لم تكتمل بعد قائمة العشرة الأوائل. شغّلي التقييم الآلي للمشاركات المستوفية للشروط.</p>}
         <p className="muted">التقييم الآلي أداة فرز مساعدة، وتُراجع المرافعات والمراجع النظامية بشريًا قبل إعلان النتائج النهائية.</p>
       </section>
 
