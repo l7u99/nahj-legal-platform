@@ -15,6 +15,22 @@ function dateLabel(value) {
   return value ? new Date(value).toLocaleString('ar-SA') : '—'
 }
 
+function qualifiedTopTen(rows) {
+  return rows
+    .filter(row =>
+      Number(row.objective_score) === 15 &&
+      Number(row.ai_score) >= 8 &&
+      row.evaluation_status === 'completed' &&
+      String(row.final_argument || '').trim().length >= 1000
+    )
+    .sort((a, b) =>
+      Number(b.total_score || 0) - Number(a.total_score || 0) ||
+      new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime() ||
+      Number(a.duration_seconds ?? Number.MAX_SAFE_INTEGER) - Number(b.duration_seconds ?? Number.MAX_SAFE_INTEGER)
+    )
+    .slice(0, 10)
+}
+
 function CaseDetailsEditor({ caseId }) {
   const [details, setDetails] = useState(emptyCaseDetails)
   const [loading, setLoading] = useState(true)
@@ -195,6 +211,8 @@ export default function AdvocacyAdmin() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [rankingRunning, setRankingRunning] = useState(false)
+  const [rankingProgress, setRankingProgress] = useState('')
   const [caseForm, setCaseForm] = useState({ title: '', description: '', case_facts: '' })
   const [stageForm, setStageForm] = useState(emptyStage)
 
@@ -221,6 +239,37 @@ export default function AdvocacyAdmin() {
   }
 
   useEffect(() => { if (session) loadCases() }, [session])
+
+  async function runTopTenEvaluation() {
+    if (rankingRunning) return
+    setRankingRunning(true)
+    setError('')
+    setNotice('')
+    setRankingProgress('جارٍ تجهيز المشاركات المستوفية للشروط...')
+    let totalProcessed = 0
+    let totalFailed = 0
+    try {
+      for (let batch = 0; batch < 25; batch += 1) {
+        const { data, error } = await db.functions.invoke('rank-advocacy-top-ten', { body: {} })
+        if (error) throw error
+        if (!data?.success) throw new Error(data?.error || 'تعذر تشغيل التقييم الآلي')
+        totalProcessed += Number(data.processed || 0)
+        totalFailed += Number(data.failed || 0)
+        setRankingProgress(`تم تقييم ${totalProcessed} مشاركة، والمتبقي ${Number(data.remaining || 0)}.`)
+        if (data.done || Number(data.remaining || 0) === 0) break
+        if (Number(data.processed || 0) === 0) {
+          throw new Error('توقف التقييم لوجود مشاركات تعذر تقييمها. يمكنك إعادة المحاولة بعد مراجعة حالة الخدمة.')
+        }
+      }
+      await loadCases()
+      setNotice(`اكتمل التقييم الآلي للمرشحين. تمت معالجة ${totalProcessed} مشاركة، وتعذر تقييم ${totalFailed} مشاركة.`)
+      setRankingProgress('')
+    } catch (evaluationError) {
+      setError('تعذر إكمال التقييم: ' + (evaluationError?.message || 'خطأ غير معروف'))
+    } finally {
+      setRankingRunning(false)
+    }
+  }
 
   async function createCase(event) {
     event.preventDefault(); setError(''); setNotice('')
@@ -315,16 +364,23 @@ export default function AdvocacyAdmin() {
       </section>
 
       <section className="card">
-        <h2>مرشحو المراجعة الأولية</h2>
-        <p>ترتيب استرشادي بحسب درجة المراحل الموضوعية (15) وتقييم المرافعة الآلي (10). لا يمثل إعلانًا نهائيًا؛ تعتمد النتائج بعد المراجعة البشرية.</p>
-        {allSubmissions
-          .sort((a, b) => Number(b.total_score ?? (Number(b.objective_score || 0) + Number(b.ai_score || 0))) - Number(a.total_score ?? (Number(a.objective_score || 0) + Number(a.ai_score || 0))) || Number(a.duration_seconds ?? Number.MAX_SAFE_INTEGER) - Number(b.duration_seconds ?? Number.MAX_SAFE_INTEGER))
-          .slice(0, 10).length ? allSubmissions
-            .sort((a, b) => Number(b.total_score ?? (Number(b.objective_score || 0) + Number(b.ai_score || 0))) - Number(a.total_score ?? (Number(a.objective_score || 0) + Number(a.ai_score || 0))) || Number(a.duration_seconds ?? Number.MAX_SAFE_INTEGER) - Number(b.duration_seconds ?? Number.MAX_SAFE_INTEGER))
-            .slice(0, 10).map((row, index) => <article className="leader" key={row.id}>
-              <b>#{index + 1} · {row.full_name}</b><span>{row.ai_score == null ? 'بانتظار التقييم' : `${row.ai_score} / 10`}</span>
-              <small>{cases.find(item => item.id === row.case_id)?.title || 'مسابقة مرافعة'} · {row.duration_seconds == null ? 'المدة غير متاحة' : 'المدة: ' + Math.floor(row.duration_seconds / 60) + ' دقيقة'}</small>
-            </article>) : <p>لا توجد مشاركات مسجلة حاليًا.</p>}
+        <h2>العشرة الأوائل المستحقون</h2>
+        <p>لا يدخل الترتيب إلا من حقق 15/15 في المراحل الموضوعية، وحصل على 8/10 على الأقل في تقييم المرافعة، وكانت مرافعتُه 1,000 حرف فأكثر. الترتيب بحسب الدرجة النهائية من 25، وعند التعادل يسبق الأقدم تسليمًا.</p>
+        <div className="actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <span className="badge">المؤهلون حاليًا: {qualifiedTopTen(allSubmissions).length} من 10</span>
+          <button className="btn" type="button" onClick={runTopTenEvaluation} disabled={rankingRunning}>
+            {rankingRunning ? 'جارٍ تقييم المرافعات...' : 'تشغيل تقييم الذكاء الاصطناعي وترتيب العشرة'}
+          </button>
+        </div>
+        {rankingProgress && <p className="muted">{rankingProgress}</p>}
+        {qualifiedTopTen(allSubmissions).length ? qualifiedTopTen(allSubmissions).map((row, index) => (
+          <article className="leader" key={row.id}>
+            <b>#{index + 1} · {row.full_name}</b>
+            <span>{Number(row.total_score || 0).toFixed(2)} / 25</span>
+            <small>المرافعة: {Number(row.ai_score).toFixed(2)} / 10 · الموضوعي: 15 / 15 · {dateLabel(row.submitted_at)}</small>
+          </article>
+        )) : <p>لم تكتمل بعد قائمة العشرة الأوائل. شغّلي التقييم الآلي للمشاركات المستوفية للشروط.</p>}
+        <p className="muted">التقييم الآلي أداة فرز مساعدة، وتُراجع المرافعات والمراجع النظامية بشريًا قبل إعلان النتائج النهائية.</p>
       </section>
 
       <section className="card">
@@ -581,10 +637,10 @@ export default function AdvocacyAdmin() {
             <p style={{whiteSpace:'pre-wrap'}}>{selectedSubmission.final_argument}</p>
             <p>الدرجة الموضوعية: {selectedSubmission.objective_score} / 15</p>
             <p>حالة المرافعة: بانتظار التدقيق البشري</p>
-            <div className="note">لم يُفعّل التقييم الآلي؛ تُراجع المرافعة يدويًا قبل اعتماد النتائج.</div>
+            <div className="note">يُعرض تقييم الذكاء الاصطناعي بعد تشغيل تقييم المرشحين من قسم العشرة الأوائل أعلى الصفحة.</div>
             <button className="btn secondary" type="button" onClick={() => setSelectedSubmission(null)}>إغلاق التفاصيل</button>
           </article>}
-          <div className="note">اعتماد التقييم ونشر النتائج غير مفعّلين بعد؛ يحتاجان إلى وظيفة خادمية وسياسة صلاحيات إضافية قبل إتاحتهما.</div>
+          <div className="note">لا يُعلن الترتيب النهائي إلا بعد مراجعة بشرية للمرافعات المتأهلة والتحقق من الاستدلالات النظامية.</div>
         </section>
       </>}
       <Link className="btn secondary" to="/admin">العودة إلى لوحة الإدارة</Link>
