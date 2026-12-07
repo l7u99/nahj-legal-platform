@@ -17,6 +17,7 @@ export default function Archive() {
   const [selectedSet, setSelectedSet] = useState(null)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
+  const [searchTerm, setSearchTerm] = useState('')
 
   useEffect(() => {
     if (!ready) {
@@ -56,7 +57,9 @@ export default function Archive() {
           title: row.set_title,
           description: row.set_description,
           created_at: row.set_created_at,
-          questions: []
+          questions: [],
+          participation_count: row.set_participation_count || 0,
+          average_score: row.set_average_score
         })
       }
 
@@ -66,6 +69,14 @@ export default function Archive() {
     return Array.from(grouped.values())
   }, [rows])
 
+  const numberedSets = sets.map((set, index) => ({ ...set, issueNumber: sets.length - index }))
+  const normalizedSearch = searchTerm.trim().toLowerCase()
+  const filteredSets = numberedSets.filter(set =>
+    !normalizedSearch ||
+    (set.title || '').toLowerCase().includes(normalizedSearch) ||
+    String(set.issueNumber).includes(normalizedSearch) ||
+    `العدد ${set.issueNumber}`.includes(normalizedSearch)
+  )
   const activeSet = sets.find(set => set.id === selectedSet)
 
   return (
@@ -168,9 +179,17 @@ export default function Archive() {
           </>
         ) : sets.length ? (
           <section className="card">
-            <h2>المجموعات السابقة</h2>
+            <h2>الأعداد السابقة</h2>
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={event => setSearchTerm(event.target.value)}
+              placeholder="ابحث برقم العدد أو عنوانه…"
+              aria-label="البحث في أرشيف الأسئلة"
+              style={{ width: '100%', boxSizing: 'border-box', margin: '12px 0 16px' }}
+            />
 
-            {sets.map((set, index) => (
+            {filteredSets.length ? filteredSets.map((set) => (
               <button
                 type="button"
                 className="leader"
@@ -188,14 +207,14 @@ export default function Archive() {
                 }}
               >
                 <span>
-                  <strong>{set.title || `الأسبوع ${sets.length - index}`}</strong>
+                  <strong>العدد {set.issueNumber} · {set.title}</strong>
                   <small className="muted" style={{ display: 'block' }}>
-                    {formatDate(set.created_at)} · {set.questions.length} أسئلة
+                    {formatDate(set.created_at)} · {set.questions.length} أسئلة · {Number(set.participation_count).toLocaleString('ar-SA')} مشاركة
                   </small>
                 </span>
                 <span className="gold">عرض ←</span>
               </button>
-            ))}
+            )) : <div className="note">لا توجد أعداد مطابقة لبحثك.</div>}
           </section>
         ) : (
           <section className="card center">
