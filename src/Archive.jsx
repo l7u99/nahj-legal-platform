@@ -209,7 +209,7 @@ export default function Archive() {
                 <span>
                   <strong>العدد {set.issueNumber} · {set.title}</strong>
                   <small className="muted" style={{ display: 'block' }}>
-                    {formatDate(set.created_at)} · {set.questions.length} أسئلة · {Number(set.participation_count).toLocaleString('ar-SA')} مشاركة
+                    {formatDate(set.created_at)} · {set.questions.length} أسئلة · {Number(set.participation_count).toLocaleString('ar-SA')} مشاركة{set.average_score !== null && set.average_score !== undefined ? ` · متوسط النتائج ${Number(set.average_score).toLocaleString('ar-SA')}٪` : ''}
                   </small>
                 </span>
                 <span className="gold">عرض ←</span>
