@@ -513,9 +513,34 @@ function Admin() {
     setLoadingParticipations(true)
     setErrorMessage('')
 
+    // تعرض لوحة النتائج الجولة المنشورة الأحدث فقط؛ المشاركات السابقة تبقى محفوظة في الأرشيف.
+    const { data: activeSet, error: activeSetError } = await db
+      .from('question_sets')
+      .select('id')
+      .eq('status', 'published')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+    if (activeSetError) {
+      setErrorMessage('تعذر تحديد الجولة الحالية: ' + activeSetError.message)
+      setLoadingParticipations(false)
+      return
+    }
+
+    if (!activeSet) {
+      setParticipationCount(0)
+      setParticipations([])
+      setAnswerSummaries({})
+      setAverageScore(0)
+      setLoadingParticipations(false)
+      return
+    }
+
     const { count, error: countError } = await db
       .from('participations')
       .select('id', { count: 'exact', head: true })
+      .eq('set_id', activeSet.id)
 
     if (countError) {
       setErrorMessage('تعذر تحميل عدد المشاركات: ' + countError.message)
@@ -527,6 +552,7 @@ function Admin() {
     const { data, error } = await db
       .from('participations')
       .select('id,set_id,full_name,phone,score,total,completed_at')
+      .eq('set_id', activeSet.id)
       .order('completed_at', { ascending: false })
       .limit(1000)
 
@@ -536,10 +562,9 @@ function Admin() {
       return
     }
 
-    // ترتيب المشاركات المعروضة من الأقدم إلى الأحدث لعرض أرقام متسلسلة.
     const rows = (data || []).reverse().map(item => ({
       ...item,
-      set_title: sets.find(set => set.id === item.set_id)?.title || 'مجموعة أسئلة'
+      set_title: sets.find(set => set.id === item.set_id)?.title || 'الجولة الحالية'
     }))
     setParticipations(rows)
 
@@ -575,16 +600,39 @@ function Admin() {
   async function loadTopTen() {
     setLoadingTopTen(true)
     setTopTenError('')
+
+    const { data: activeSet, error: activeSetError } = await db
+      .from('question_sets')
+      .select('id')
+      .eq('status', 'published')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+    if (activeSetError) {
+      setTopTenError('تعذر تحديد الجولة الحالية: ' + activeSetError.message)
+      setTopTen([])
+      setLoadingTopTen(false)
+      return
+    }
+
+    if (!activeSet) {
+      setTopTen([])
+      setLoadingTopTen(false)
+      return
+    }
+
     const { data, error } = await db
       .from('admin_top_ten_perfect_participants')
-      .select('id,full_name,score,total,completed_at')
+      .select('id,full_name,score,total,completed_at,set_id')
+      .eq('set_id', activeSet.id)
       .order('completed_at', { ascending: true })
       .order('id', { ascending: true })
       .limit(10)
 
     if (error) {
       console.error('Top ten error:', error)
-      setTopTenError('تعذر تحميل العشرة الأوائل. نفّذي استعلام إعداد القائمة أولًا.')
+      setTopTenError('تعذر تحميل العشرة الأوائل. تحققي من إعداد القائمة.')
       setTopTen([])
     } else {
       setTopTen((data || []).filter(row => Number(row.total) > 0 && Number(row.score) === Number(row.total)))
@@ -868,12 +916,12 @@ function Admin() {
 
             <section className="card">
               <div className="actions" style={{ justifyContent: 'space-between' }}>
-                <h2>إحصائيات المشاركات</h2>
+                <h2>إحصائيات الجولة الحالية</h2>
                 <button type="button" className="mini" onClick={() => { loadParticipations(); loadTopTen() }} disabled={loadingParticipations || loadingTopTen}>تحديث البيانات</button>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginTop: 14 }}>
                 <div style={{ textAlign: 'center', padding: '16px 10px', border: '1px solid rgba(185, 148, 82, 0.28)', borderRadius: 14, background: 'rgba(185, 148, 82, 0.06)', minWidth: 0 }}>
-                  <small className="gold" style={{ display: 'block', fontSize: 12 }}>إجمالي المشاركات</small>
+                  <small className="gold" style={{ display: 'block', fontSize: 12 }}>مشاركات الجولة الحالية</small>
                   <div style={{ fontSize: 'clamp(25px, 5vw, 34px)', fontWeight: 800, lineHeight: 1.3, marginTop: 5 }}>{participationCount.toLocaleString('ar-SA')}</div>
                 </div>
                 <div style={{ textAlign: 'center', padding: '16px 10px', border: '1px solid rgba(185, 148, 82, 0.28)', borderRadius: 14, background: 'rgba(185, 148, 82, 0.06)', minWidth: 0 }}>
