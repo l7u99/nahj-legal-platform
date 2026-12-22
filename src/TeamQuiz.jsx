@@ -48,7 +48,7 @@ export function TeamQuiz() {
         .eq('is_active', true).order('position', { ascending: true })
       if (questionError) { setError('تعذر تحميل الأسئلة.'); setPhase('error'); return }
       setQuestions(data || [])
-      setPhase(data?.length ? 'intro' : 'empty')
+      setPhase(data?.length ? 'landing' : 'empty')
     }
     load()
   }, [])
@@ -87,17 +87,19 @@ export function TeamQuiz() {
         <div className="team-emblem">ن</div>
         <h1>فريق العمل</h1>
         <p>كل ما تعرفه عن نهج… يقرّبك أكثر من فريقك.</p>
-        <div className="team-hero-meta"><span>5 نقاط لكل سؤال</span><span>مشاركة فردية</span><span>النتائج لدى الإدارة</span></div>
+        <div className="team-hero-meta"><span>5 نقاط لكل إجابة صحيحة</span><span>مشاركة فردية</span><span>ترتيب سري لدى الإدارة</span></div>
       </section>
 
       <div className="team-tabs">
-        <span className="active">أسئلة للفريق</span>
-        <Link to="/admin/team">إدارة الأسئلة ↗</Link>
+        <span className="active">تحدّي فريق العمل</span>
+        <Link to="/competitions">العودة إلى بوابة المسابقات ↗</Link>
       </div>
 
       {phase === 'loading' && <Message>جارٍ تحميل أسئلة الفريق…</Message>}
       {phase === 'error' && <Message>{error}</Message>}
-      {phase === 'empty' && <Message>لم تُضف أسئلة للفريق بعد. ترقّبي انطلاق التحدّي قريبًا.</Message>}
+      {phase === 'empty' && <section className="team-panel team-intro"><span className="team-label">قريبًا</span><h2>تحدّي فريق العمل</h2><p>مساحة خاصة بأعضاء نهج لاختبار معرفتهم بالفريق ومبادراته وإنجازاته.</p><Message>لم تُضف أسئلة التحدّي بعد. ترقّبي انطلاقه قريبًا.</Message></section>}
+
+      {phase === 'landing' && <section className="team-panel team-intro team-challenge-card"><span className="team-label">01 · التحدّي الداخلي</span><h2>تحدّي فريق العمل</h2><p>اختبر معرفتك بنهج، وأجب عن أسئلة تكشف مدى معرفتك بالفريق وأقسامه ومبادراته وإنجازاته.</p><div className="team-rules"><b>آلية التحدّي</b><span>• لكل إجابة صحيحة 5 نقاط.</span><span>• المشاركة فردية، ومحاولة واحدة لكل اسم.</span><span>• تحتفظ الإدارة بالنتائج ويُعلن الفائزون في الوقت المناسب.</span></div><button className="team-primary team-start-button" onClick={() => { setError(''); setPhase('intro') }}>ابدأ التحدّي ←</button></section>}
 
       {phase === 'intro' && (
         <section className="team-panel team-intro">
@@ -107,7 +109,7 @@ export function TeamQuiz() {
           <label>اسمك الكامل
             <input value={name} onChange={e => setName(e.target.value)} placeholder="اكتب اسمك كما يعرفك الفريق" maxLength={100}/>
           </label>
-          <div className="team-rules"><b>آلية التحدّي</b><span>• لكل إجابة صحيحة 5 نقاط.</span><span>• يسمح بمحاولة واحدة لكل اسم.</span><span>• تحتفظ الإدارة بالنتائج، ويُعلن الترتيب في الوقت المناسب.</span></div>
+          <div className="team-rules"><b>قبل البدء</b><span>• اكتبي اسمك كما يعرفك الفريق.</span><span>• لكل إجابة صحيحة 5 نقاط.</span><span>• تحتفظ الإدارة بالنتائج إلى موعد الإعلان.</span></div>
           {error && <Message>{error}</Message>}
           <button className="team-primary" disabled={name.trim().length < 3} onClick={() => { setError(''); setPhase('quiz') }}>ابدأ التحدّي ←</button>
         </section>
@@ -140,7 +142,7 @@ export function TeamQuiz() {
           <span className="team-label">اكتملت مشاركتك</span>
           <div className="team-result-score">{result.score}<small> / {result.total} نقطة</small></div>
           <h2>أحسنتِ يا {result.name}!</h2>
-          <p>نتيجتك حُفظت في لوحة المتصدرين. شكرًا لمشاركتك في معرفة نهج.</p>
+          <p>تم حفظ نتيجتك لدى إدارة نهج. شكرًا لمشاركتك في تحدّي الفريق.</p>
           <div className="team-review">
             {result.details.map((item, index) => <article key={index}>
               <b>{index + 1}. {item.prompt}</b>
