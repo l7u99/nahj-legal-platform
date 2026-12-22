@@ -33,7 +33,6 @@ function Leaderboard({ rows }) {
 
 export function TeamQuiz() {
   const [questions, setQuestions] = useState([])
-  const [leaders, setLeaders] = useState([])
   const [name, setName] = useState('')
   const [answers, setAnswers] = useState({})
   const [step, setStep] = useState(0)
@@ -42,19 +41,11 @@ export function TeamQuiz() {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  async function loadLeaders() {
-    const { data, error: loadError } = await db.functions.invoke('team-quiz-leaderboard', { body: {} })
-    if (!loadError && data?.leaders) setLeaders(data.leaders)
-  }
-
   useEffect(() => {
     if (!ready) { setPhase('error'); setError('المنصة غير متصلة حاليًا.'); return }
     async function load() {
-      const [{ data, error: questionError }] = await Promise.all([
-        db.from('team_quiz_questions').select('id,prompt,options,position')
-          .eq('is_active', true).order('position', { ascending: true }),
-        loadLeaders()
-      ])
+      const { data, error: questionError } = await db.from('team_quiz_questions').select('id,prompt,options,position')
+        .eq('is_active', true).order('position', { ascending: true })
       if (questionError) { setError('تعذر تحميل الأسئلة.'); setPhase('error'); return }
       setQuestions(data || [])
       setPhase(data?.length ? 'intro' : 'empty')
@@ -86,7 +77,6 @@ export function TeamQuiz() {
     }
     setResult(data.result)
     setPhase('result')
-    await loadLeaders()
     setSaving(false)
   }
 
@@ -163,7 +153,6 @@ export function TeamQuiz() {
         </section>
       )}
 
-      <Leaderboard rows={leaders}/>
       <div className="team-footnote">نهج يجمعنا… والمعرفة تبدأ من الانتماء.</div>
     </main>
   )
@@ -174,6 +163,7 @@ export function TeamQuizAdmin() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [questions, setQuestions] = useState([])
+  const [leaders, setLeaders] = useState([])
   const [editingId, setEditingId] = useState('')
   const [prompt, setPrompt] = useState('')
   const [options, setOptions] = useState(['', '', '', ''])
@@ -190,12 +180,20 @@ export function TeamQuizAdmin() {
     return () => subscription.unsubscribe()
   }, [])
 
-  useEffect(() => { if (session) loadQuestions() }, [session])
+  useEffect(() => { if (session) { loadQuestions(); loadLeaders() } }, [session])
 
   async function invoke(action, payload = {}) {
     const { data, error: callError } = await db.functions.invoke('team-quiz-admin', { body: { action, ...payload } })
     if (callError || data?.error) throw new Error(data?.error || callError.message)
     return data
+  }
+
+  async function loadLeaders() {
+    try {
+      const { data, error: loadError } = await db.functions.invoke('team-quiz-leaderboard', { body: {} })
+      if (loadError || data?.error) throw new Error(data?.error || loadError.message)
+      setLeaders(data?.leaders || [])
+    } catch (e) { setError(e.message) }
   }
 
   async function loadQuestions() {
@@ -287,6 +285,7 @@ export function TeamQuizAdmin() {
             {error && <Message>{error}</Message>}{message && <Message>{message}</Message>}
             <div className="team-actions"><button className="team-primary" disabled={busy}>{busy ? 'جارٍ الحفظ…' : editingId ? 'حفظ التعديلات' : 'إضافة السؤال'}</button>{editingId && <button type="button" className="team-secondary" onClick={resetForm}>إلغاء التعديل</button>}</div>
           </form>
+          <Leaderboard rows={leaders}/>
           <section className="team-panel">
             <div className="team-section-head"><span>QUESTION LIBRARY</span><h2>الأسئلة المحفوظة ({questions.length})</h2><p>يمكنك تعديل السؤال أو إيقافه دون حذف بياناته.</p></div>
             {busy && !questions.length ? <Message>جارٍ التحميل…</Message> : questions.map((question, index) => (
