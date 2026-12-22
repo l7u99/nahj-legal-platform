@@ -87,7 +87,7 @@ export function TeamQuiz() {
         <div className="team-emblem">ن</div>
         <h1>فريق العمل</h1>
         <p>كل ما تعرفه عن نهج… يقرّبك أكثر من فريقك.</p>
-        <div className="team-hero-meta"><span>5 نقاط لكل سؤال</span><span>مشاركة فردية</span><span>أفضل 3 أعضاء</span></div>
+        <div className="team-hero-meta"><span>5 نقاط لكل سؤال</span><span>مشاركة فردية</span><span>النتائج لدى الإدارة</span></div>
       </section>
 
       <div className="team-tabs">
@@ -107,7 +107,7 @@ export function TeamQuiz() {
           <label>اسمك الكامل
             <input value={name} onChange={e => setName(e.target.value)} placeholder="اكتب اسمك كما يعرفك الفريق" maxLength={100}/>
           </label>
-          <div className="team-rules"><b>آلية التحدّي</b><span>• لكل إجابة صحيحة 5 نقاط.</span><span>• يسمح بمحاولة واحدة لكل اسم.</span><span>• تظهر أسماء أصحاب أعلى ثلاث درجات في لوحة الشرف.</span></div>
+          <div className="team-rules"><b>آلية التحدّي</b><span>• لكل إجابة صحيحة 5 نقاط.</span><span>• يسمح بمحاولة واحدة لكل اسم.</span><span>• تحتفظ الإدارة بالنتائج، ويُعلن الترتيب في الوقت المناسب.</span></div>
           {error && <Message>{error}</Message>}
           <button className="team-primary" disabled={name.trim().length < 3} onClick={() => { setError(''); setPhase('quiz') }}>ابدأ التحدّي ←</button>
         </section>
