@@ -92,6 +92,7 @@ export function TeamQuiz() {
 
       <div className="team-tabs">
         <span className="active">تحدّي فريق العمل</span>
+        <Link to="/admin/team">دخول الإدارة ↗</Link>
         <Link to="/competitions">العودة إلى بوابة المسابقات ↗</Link>
       </div>
 
