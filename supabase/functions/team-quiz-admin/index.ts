@@ -7,7 +7,7 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get("SUPABASE_URL")!
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "")
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "")
     if (!token) return reply({ error: "يلزم تسجيل دخول المسؤول." }, 401)
     const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } })
     const { data: userData, error: userError } = await admin.auth.getUser(token)
