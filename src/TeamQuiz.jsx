@@ -167,6 +167,7 @@ export function TeamQuizAdmin() {
   const [password, setPassword] = useState('')
   const [questions, setQuestions] = useState([])
   const [leaders, setLeaders] = useState([])
+  const [submissions, setSubmissions] = useState([])
   const [editingId, setEditingId] = useState('')
   const [prompt, setPrompt] = useState('')
   const [options, setOptions] = useState(['', '', '', ''])
@@ -196,6 +197,7 @@ export function TeamQuizAdmin() {
       const { data, error: loadError } = await db.functions.invoke('team-quiz-leaderboard', { body: {} })
       if (loadError || data?.error) throw new Error(data?.error || loadError.message)
       setLeaders(data?.leaders || [])
+      setSubmissions(data?.submissions || [])
     } catch (e) { setError(e.message) }
   }
 
@@ -289,6 +291,20 @@ export function TeamQuizAdmin() {
             <div className="team-actions"><button className="team-primary" disabled={busy}>{busy ? 'جارٍ الحفظ…' : editingId ? 'حفظ التعديلات' : 'إضافة السؤال'}</button>{editingId && <button type="button" className="team-secondary" onClick={resetForm}>إلغاء التعديل</button>}</div>
           </form>
           <Leaderboard rows={leaders}/>
+          <section className="team-panel">
+            <div className="team-section-head"><span>ALL SUBMISSIONS</span><h2>جميع المشاركات ({submissions.length})</h2><p>كل المشاركين مرتّبون من أعلى درجة إلى الأقل.</p></div>
+            {submissions.length ? (
+              <div className="team-submissions-list">
+                {submissions.map((row, index) => (
+                  <article className="team-admin-question" key={row.id || (row.participant_name + '-' + row.submitted_at)}>
+                    <div><span>المشاركة {index + 1}</span><b>{row.participant_name}</b><small>{new Date(row.submitted_at).toLocaleString('ar-SA')}</small></div>
+                    <strong>{row.score} / {row.total_questions * 5} نقطة</strong>
+                  </article>
+                ))}
+              </div>
+            ) : <Message>لا توجد مشاركات مسجلة حتى الآن.</Message>}
+            <button className="team-secondary" type="button" onClick={() => { loadLeaders() }}>تحديث النتائج</button>
+          </section>
           <section className="team-panel">
             <div className="team-section-head"><span>QUESTION LIBRARY</span><h2>الأسئلة المحفوظة ({questions.length})</h2><p>يمكنك تعديل السؤال أو إيقافه دون حذف بياناته.</p></div>
             {busy && !questions.length ? <Message>جارٍ التحميل…</Message> : questions.map((question, index) => (
