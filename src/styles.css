@@ -1221,3 +1221,8 @@
 .team-admin-question b{font-size:12px;line-height:1.8}
 .team-admin-question small{color:#9eacb6;font-size:10px}
 @media(max-width:700px){.team-quiz-page{width:calc(100% - 28px);padding-top:18px}.team-panel{padding:17px}.team-podium{grid-template-columns:1fr}.team-admin-options{grid-template-columns:1fr}.team-admin-question{grid-template-columns:1fr}.team-admin-question .team-actions{justify-content:flex-start;flex-wrap:wrap}.team-hero{padding:32px 16px 27px}.team-actions>*{flex:1}.team-tabs{font-size:11px}}
+
+/* Three primary gateways including the team portal */
+.nahj-premium-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.nahj-premium-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.nahj-premium-card-grid{grid-template-columns:minmax(0,1fr)}}
