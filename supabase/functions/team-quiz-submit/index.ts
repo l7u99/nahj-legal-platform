@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } })
     const body = await req.json()
-    const name = String(body.name || "").trim().replace(/\\s+/g, " ")
+    const name = String(body.name || "").trim().replace(/\s+/g, " ")
     const answers = body.answers
     if (name.length < 3 || name.length > 100) return reply({ error: "اكتبي اسمك بشكل صحيح." }, 400)
     if (!Array.isArray(answers)) return reply({ error: "الإجابات غير مكتملة." }, 400)
