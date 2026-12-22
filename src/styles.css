@@ -1226,3 +1226,12 @@
 .nahj-premium-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.nahj-premium-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.nahj-premium-card-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Team challenge entry card mirrors the competitions gateway */
+.team-challenge-card{margin-top:26px;padding:30px;border-radius:18px;background:linear-gradient(145deg,#1a3444,#102330);border-color:rgba(217,189,125,.28)}
+.team-challenge-card h2{margin:12px 0 10px;font-size:clamp(25px,4vw,34px)}
+.team-challenge-card>p{max-width:700px;margin:0;color:#aebbc3;font-size:13px;line-height:2}
+.team-challenge-card .team-rules{margin:22px 0}
+.team-start-button{display:block;width:100%;min-height:58px;margin:18px 0 0;border-radius:10px;font-size:17px}
+@media(max-width:700px){.team-challenge-card{padding:20px}.team-start-button{min-height:56px}}
