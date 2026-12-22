@@ -6,6 +6,7 @@ import Advocacy from './Advocacy'
 import AdvocacyAdmin from './AdvocacyAdmin'
 import { ImpactHome, ImpactCategoryDashboard, ImpactPortal, ImpactAssistantHome, ImpactAdmin, ImpactSurveyAdmin, ImpactSurveyPublic, ImpactKPIDashboard } from './Impact'
 import BaqaaHome from './Baqaa'
+import { TeamQuiz, TeamQuizAdmin } from './TeamQuiz'
 import ImpactShareAccess from './ImpactShareAccess'
 import { LanguageProvider, useLanguage } from './i18n'
 
@@ -19,7 +20,7 @@ function Header() {
         <span>{en ? 'Nahj Legal' : 'نهج القانوني'}<small>{en ? 'From Knowledge to Impact' : 'من المعرفة إلى الأثر'}</small></span>
       </Link>
       <nav className="nahj-nav">
-        <Link to="/">{en ? 'Home' : 'الرئيسية'}</Link><Link to="/competitions">{en ? 'Competitions' : 'المسابقات'}</Link><Link to="/assistant">{en ? 'Nahj AI' : 'مساعد نهج الذكي'}</Link>
+        <Link to="/">{en ? 'Home' : 'الرئيسية'}</Link><Link to="/competitions">{en ? 'Competitions' : 'المسابقات'}</Link><Link to="/team">{en ? 'Team' : 'فريق العمل'}</Link><Link to="/assistant">{en ? 'Nahj AI' : 'مساعد نهج الذكي'}</Link>
         <button type="button" className="language-switch language-switch-prominent" aria-label={en ? 'Switch to Arabic' : 'Switch to English'} onClick={() => setLang(en ? 'ar' : 'en')}><span>文</span><span>{en ? 'العربية' : 'English'}</span><span>↔</span></button>
       </nav>
     </header>
@@ -93,6 +94,7 @@ function Home() {
             <Link className="nahj-premium-portal portal-competition" to="/competitions"><div className="nahj-portal-card-top"><span>01 / COMPETITIONS</span><b>⚖</b></div><div className="nahj-portal-art art-scales"><i/><i/><i/></div><div className="nahj-portal-card-copy"><small>{en ? 'LEARN · COMPETE · ADVOCATE' : 'تعلّم · نافس · ترافع'}</small><h3>{en ? 'Legal Competitions' : 'المسابقات القانونية'}</h3><p>{en ? 'Challenge your knowledge, sharpen your analysis and put legal reasoning into practice.' : 'تجارب تفاعلية تختبر المعرفة والتحليل والاستدلال، وتمنح المهارات القانونية مساحة للتطبيق.'}</p><strong>{en ? 'Enter the portal' : 'الدخول إلى البوابة'} <span>↗︎</span></strong></div></Link>
             <Link className="nahj-premium-portal portal-impact" to="/impact"><div className="nahj-portal-card-top"><span>02 / IMPACT & SUSTAINABILITY</span><b>✧</b></div><div className="nahj-portal-art art-impact"><div className="impact-radar-ring"/><div className="impact-radar-ring"/><div className="impact-radar-core">أثَر</div></div><div className="nahj-portal-card-copy"><small>{en ? 'MEASURE · UNDERSTAND · IMPROVE' : 'قِس · افهم · طوّر'}</small><h3>{en ? 'Impact & Sustainability' : 'قياس الأثر والاستدامة'}</h3><p>{en ? 'Turn surveys and performance data into evidence, insights and clear improvement priorities.' : 'حوّل بيانات التقييم إلى مؤشرات موثوقة، ورؤى واضحة، وأولويات تطوير قابلة للتنفيذ.'}</p><strong>{en ? 'Explore the system' : 'استكشف المنظومة'} <span>↗︎</span></strong></div></Link>
           </div>
+          <Link className="nahj-premium-portal portal-team" to="/team"><div className="nahj-portal-card-top"><span>03 / TEAM EXPERIENCE</span><b>✦</b></div><div className="nahj-portal-art art-team"><div>ن</div></div><div className="nahj-portal-card-copy"><small>CONNECT · DISCOVER · BELONG</small><h3>{en ? 'Team Portal' : 'فريق العمل'}</h3><p>{en ? 'Discover Nahj history, initiatives and achievements through a friendly team quiz.' : 'اختبر معرفتك بتاريخ نهج وأقسامه ومبادراته وإنجازاته، ونافس زملاءك على لوحة الشرف.'}</p><strong>{en ? 'Enter team portal' : 'الدخول إلى بوابة الفريق'} <span>↗︎</span></strong></div></Link>
         </section>
         <section className="nahj-ai-ribbon"><div className="nahj-ai-symbol">✳</div><div><span>NAHJ INTELLIGENCE</span><h3>{en ? 'Insight, supported by intelligence.' : 'رؤية أعمق بمساندة الذكاء الاصطناعي.'}</h3><p>{en ? 'Explore the Nahj assistant for data-aware answers and smarter discovery.' : 'اكتشف مساعد نهج الذكي للوصول إلى إجابات ورؤى تستند إلى بيانات المنصة.'}</p></div><Link to="/assistant">{en ? 'Meet Nahj AI' : 'اكتشف مساعد نهج'} <span>↗︎</span></Link></section>
         <footer className="nahj-home-signoff"><span>NAHJ LEGAL</span><p>{en ? 'Knowledge with purpose. Impact with evidence.' : 'معرفةٌ لها غاية، وأثرٌ تثبته النتائج.'}</p><small>© 2026 NAHJ LEGAL · RIYADH</small></footer>
@@ -1161,6 +1163,8 @@ function AppRoutes() {
   if (path.startsWith('/participate/')) return <Participate />
   if (path === '/archive') return <Archive />
   if (path === '/competitions') return <Competitions />
+  if (path === '/team') return <Shell><TeamQuiz /></Shell>
+  if (path === '/admin/team') return <Shell><TeamQuizAdmin /></Shell>
   if (path.startsWith('/rate/')) return <ImpactSurveyPublic token={path.slice('/rate/'.length).split('/')[0]} />
   if (path.startsWith('/impact/access')) return <ImpactShareAccess />
   if (path === '/impact') return <Shell><ImpactHome /></Shell>
