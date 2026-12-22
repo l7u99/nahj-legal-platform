@@ -43,12 +43,8 @@ export function TeamQuiz() {
   const [saving, setSaving] = useState(false)
 
   async function loadLeaders() {
-    const { data, error: loadError } = await db.from('team_quiz_attempts')
-      .select('participant_name,score,total_questions,submitted_at')
-      .order('score', { ascending: false })
-      .order('submitted_at', { ascending: true })
-      .limit(3)
-    if (!loadError) setLeaders(data || [])
+    const { data, error: loadError } = await db.functions.invoke('team-quiz-leaderboard', { body: {} })
+    if (!loadError && data?.leaders) setLeaders(data.leaders)
   }
 
   useEffect(() => {
