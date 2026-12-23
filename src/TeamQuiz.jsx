@@ -142,7 +142,7 @@ export function TeamQuiz() {
         <section className="team-panel team-result">
           <span className="team-label">اكتملت مشاركتك</span>
           <div className="team-result-score">{result.score}<small> / {result.total} نقطة</small></div>
-          <h2>أحسنتِ يا {result.name}!</h2>
+          <h2>أحسنت يا {result.name}!</h2>
           <p>تم حفظ نتيجتك لدى إدارة نهج. شكرًا لمشاركتك في تحدّي الفريق.</p>
           <div className="team-review">
             {result.details.map((item, index) => <article key={index}>
