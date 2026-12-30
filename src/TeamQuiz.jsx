@@ -170,7 +170,7 @@ export function TeamQuizAdmin() {
   const [submissions, setSubmissions] = useState([])
   const [editingId, setEditingId] = useState('')
   const [prompt, setPrompt] = useState('')
-  const [options, setOptions] = useState(['', '', '', ''])
+  const [options, setOptions] = useState(['', ''])
   const [correct, setCorrect] = useState('0')
   const [explanation, setExplanation] = useState('')
   const [message, setMessage] = useState('')
@@ -218,7 +218,7 @@ export function TeamQuizAdmin() {
   }
 
   function resetForm() {
-    setEditingId(''); setPrompt(''); setOptions(['', '', '', '']); setCorrect('0'); setExplanation('')
+    setEditingId(''); setPrompt(''); setOptions(['', '']); setCorrect('0'); setExplanation('')
   }
 
   function editQuestion(question) {
@@ -230,7 +230,7 @@ export function TeamQuizAdmin() {
   async function saveQuestion(event) {
     event.preventDefault()
     setError(''); setMessage('')
-    if (!prompt.trim() || options.some(option => !option.trim())) { setError('أكملي نص السؤال والخيارات الأربعة.'); return }
+    if (!prompt.trim() || ![2, 4].includes(options.length) || options.some(option => !option.trim())) { setError('أكملي نص السؤال وخيارين أو أربعة خيارات.'); return }
     setBusy(true)
     try {
       await invoke(editingId ? 'update' : 'create', {
@@ -285,6 +285,7 @@ export function TeamQuizAdmin() {
             <div className="team-admin-options">
               {options.map((option, index) => <label key={index}>الخيار {index + 1}<input value={option} onChange={e => setOptions(current => current.map((value, i) => i === index ? e.target.value : value))} required/></label>)}
             </div>
+            <p className="muted">يمكن إضافة سؤال بخيارين أو أربعة خيارات.</p>
             <label>الإجابة الصحيحة<select value={correct} onChange={e => setCorrect(e.target.value)}>{options.map((_, index) => <option key={index} value={index}>الخيار {index + 1}</option>)}</select></label>
             <label>توضيح الإجابة (اختياري)<textarea value={explanation} onChange={e => setExplanation(e.target.value)} rows={2}/></label>
             {error && <Message>{error}</Message>}{message && <Message>{message}</Message>}
