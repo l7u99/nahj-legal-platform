@@ -1163,7 +1163,7 @@ function AppRoutes() {
   if (path.startsWith('/participate/')) return <Participate />
   if (path === '/archive') return <Archive />
   if (path === '/competitions') return <Competitions />
-  if (path === '/team') return <Shell><TeamQuiz /></Shell>
+  if (path === '/team' || path.startsWith('/team/')) return <Shell><TeamQuiz /></Shell>
   if (path === '/admin/team') return <Shell><TeamQuizAdmin /></Shell>
   if (path.startsWith('/rate/')) return <ImpactSurveyPublic token={path.slice('/rate/'.length).split('/')[0]} />
   if (path.startsWith('/impact/access')) return <ImpactShareAccess />
